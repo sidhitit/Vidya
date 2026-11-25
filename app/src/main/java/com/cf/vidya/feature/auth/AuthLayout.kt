@@ -131,7 +131,7 @@ private fun PosterCollage(modifier: Modifier = Modifier) {
 @Composable
 private fun VidyaAppIcon(modifier: Modifier = Modifier) {
     Image(
-        painter = painterResource(R.drawable.vidya_app_icon),
+        painter = painterResource(R.drawable.vidya_app_icon_new),
         contentDescription = stringResource(R.string.app_name),
         // The PNG already has its own rounded corners, so show all of it.
         contentScale = ContentScale.Fit,

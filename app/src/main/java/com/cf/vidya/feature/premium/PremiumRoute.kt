@@ -7,7 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cf.vidya.R
-import com.cf.vidya.feature.common.messageRes
+import com.cf.vidya.feature.common.userMessage
 import com.cf.vidya.shared.presentation.premium.PremiumEffect
 import com.cf.vidya.shared.presentation.premium.PremiumViewModel
 import org.koin.compose.viewmodel.koinViewModel
@@ -20,8 +20,8 @@ fun PremiumRoute(viewModel: PremiumViewModel = koinViewModel()) {
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             val message = when (effect) {
-                PremiumEffect.TrialStarted -> R.string.trial_started
-                is PremiumEffect.ShowError -> effect.error.messageRes()
+                PremiumEffect.TrialStarted -> context.getString(R.string.trial_started)
+                is PremiumEffect.ShowError -> effect.error.userMessage(context)
             }
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }

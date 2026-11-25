@@ -6,6 +6,7 @@ import com.cf.vidya.shared.core.AppResult
 import com.cf.vidya.shared.domain.model.ContinueWatching
 import com.cf.vidya.shared.domain.model.HomeFeed
 import com.cf.vidya.shared.domain.model.Series
+import com.cf.vidya.shared.domain.model.Video
 import com.cf.vidya.shared.domain.repository.SeriesRepository
 import com.cf.vidya.shared.domain.usecase.GetHomeFeedUseCase
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +29,7 @@ class HomeViewModelTest {
 
     private val series = Series("s1", "Excel Mastery", "", 310_000, 15, isPremium = true)
     private val feed = HomeFeed(
-        featured = listOf(series),
+        trending = listOf(Video("v1", "Stock Market Basics", "", 420, isFree = true, creatorName = null)),
         continueWatching = listOf(ContinueWatching(series, lastEpisodeNumber = 3)),
     )
 
@@ -51,7 +52,7 @@ class HomeViewModelTest {
         val state = vm.state.value
         assertFalse(state.isLoading)
         assertNull(state.error)
-        assertEquals(feed.featured, state.featured)
+        assertEquals(feed.trending, state.trending)
         assertEquals(feed.continueWatching, state.continueWatching)
     }
 
@@ -65,7 +66,7 @@ class HomeViewModelTest {
         advanceUntilIdle()
 
         assertNull(vm.state.value.error)
-        assertEquals(feed.featured, vm.state.value.featured)
+        assertEquals(feed.trending, vm.state.value.trending)
     }
 
     @Test
@@ -75,6 +76,16 @@ class HomeViewModelTest {
         vm.effects.test {
             vm.onEvent(HomeEvent.SeriesClicked("s1"))
             assertEquals(HomeEffect.OpenSeries("s1"), awaitItem())
+        }
+    }
+
+    @Test
+    fun videoClickOpensVideo() = runTest {
+        val vm = viewModel(AppResult.Success(feed))
+
+        vm.effects.test {
+            vm.onEvent(HomeEvent.VideoClicked("v1"))
+            assertEquals(HomeEffect.OpenVideo("v1"), awaitItem())
         }
     }
 

@@ -51,7 +51,7 @@ import com.cf.vidya.designsystem.components.SkeletonBox
 import com.cf.vidya.designsystem.theme.VidyaColors
 import com.cf.vidya.designsystem.theme.VidyaSpacing
 import com.cf.vidya.designsystem.theme.VidyaTheme
-import com.cf.vidya.feature.common.messageRes
+import com.cf.vidya.feature.common.userMessage
 import com.cf.vidya.shared.domain.model.TrialOffer
 import com.cf.vidya.shared.presentation.premium.PremiumEvent
 import com.cf.vidya.shared.presentation.premium.PremiumState
@@ -80,7 +80,7 @@ fun PremiumScreen(
         when {
             state.isLoading -> PremiumSkeleton()
             error != null -> ErrorState(
-                message = stringResource(error.messageRes()),
+                message = error.userMessage(),
                 onRetry = { onEvent(PremiumEvent.RetryClicked) },
             )
             offer != null -> PremiumContent(

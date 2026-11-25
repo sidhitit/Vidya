@@ -33,7 +33,7 @@ import com.cf.vidya.designsystem.components.VidyaTextField
 import com.cf.vidya.designsystem.theme.VidyaColors
 import com.cf.vidya.designsystem.theme.VidyaSpacing
 import com.cf.vidya.designsystem.theme.VidyaTheme
-import com.cf.vidya.feature.common.messageRes
+import com.cf.vidya.feature.common.userMessage
 import com.cf.vidya.shared.core.AppError
 import com.cf.vidya.shared.domain.model.AuthRules
 import com.cf.vidya.shared.presentation.otp.OtpEvent
@@ -83,7 +83,7 @@ fun OtpScreen(
             // Lets the keyboard suggest the code straight from the SMS.
             modifier = Modifier.semantics { contentType = ContentType.SmsOtpCode },
         )
-        FieldError(error?.let { stringResource(it.messageRes()) })
+        FieldError(error?.userMessage())
 
         Spacer(Modifier.height(VidyaSpacing.l))
         GoldButton(

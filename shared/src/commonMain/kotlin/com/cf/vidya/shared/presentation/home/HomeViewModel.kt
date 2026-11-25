@@ -21,6 +21,7 @@ class HomeViewModel(
             HomeEvent.SearchClicked -> sendEffect(HomeEffect.OpenSearch)
             HomeEvent.ProfileClicked -> sendEffect(HomeEffect.OpenProfile)
             is HomeEvent.SeriesClicked -> sendEffect(HomeEffect.OpenSeries(event.seriesId))
+            is HomeEvent.VideoClicked -> sendEffect(HomeEffect.OpenVideo(event.videoId))
         }
     }
 
@@ -32,7 +33,7 @@ class HomeViewModel(
                     setState {
                         copy(
                             isLoading = false,
-                            featured = feed.featured,
+                            trending = feed.trending,
                             continueWatching = feed.continueWatching,
                         )
                     }

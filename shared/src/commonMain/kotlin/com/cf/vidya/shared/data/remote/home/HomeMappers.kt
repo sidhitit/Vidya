@@ -1,0 +1,14 @@
+package com.cf.vidya.shared.data.remote.home
+
+import com.cf.vidya.shared.core.network.mediaUrl
+import com.cf.vidya.shared.domain.model.Video
+
+/** API shape → app shape. If the backend renames a field, only this file and the DTOs change. */
+fun VideoDto.toDomain() = Video(
+    id = id,
+    title = title,
+    thumbnailUrl = mediaUrl(thumbnailPath).orEmpty(),
+    durationSeconds = durationSeconds,
+    isFree = isFree,
+    creatorName = creator?.name,
+)

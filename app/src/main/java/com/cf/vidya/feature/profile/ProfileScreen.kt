@@ -51,7 +51,7 @@ import com.cf.vidya.designsystem.components.SkeletonBox
 import com.cf.vidya.designsystem.theme.VidyaColors
 import com.cf.vidya.designsystem.theme.VidyaSpacing
 import com.cf.vidya.designsystem.theme.VidyaTheme
-import com.cf.vidya.feature.common.messageRes
+import com.cf.vidya.feature.common.userMessage
 import com.cf.vidya.shared.core.AppError
 import com.cf.vidya.shared.domain.model.ContinueWatching
 import com.cf.vidya.shared.domain.model.Series
@@ -103,7 +103,7 @@ fun ProfileScreen(
         when {
             state.isLoading -> ProfileSkeleton()
             error != null -> ErrorState(
-                message = stringResource(error.messageRes()),
+                message = error.userMessage(),
                 onRetry = { onEvent(ProfileEvent.RetryClicked) },
             )
             overview != null -> ProfileContent(overview = overview, onEvent = onEvent)

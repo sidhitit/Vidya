@@ -57,7 +57,7 @@ import com.cf.vidya.designsystem.components.GoldButton
 import com.cf.vidya.designsystem.theme.VidyaColors
 import com.cf.vidya.designsystem.theme.VidyaSpacing
 import com.cf.vidya.designsystem.theme.VidyaTheme
-import com.cf.vidya.feature.common.messageRes
+import com.cf.vidya.feature.common.userMessage
 import com.cf.vidya.shared.domain.model.ExploreVideo
 import com.cf.vidya.shared.domain.model.Series
 import com.cf.vidya.shared.presentation.explore.ExploreEvent
@@ -84,7 +84,7 @@ fun ExploreScreen(
                 modifier = Modifier.align(Alignment.Center),
             )
             error != null -> ErrorState(
-                message = stringResource(error.messageRes()),
+                message = error.userMessage(),
                 onRetry = { onEvent(ExploreEvent.RetryClicked) },
             )
             else -> ExploreFeed(videos = state.videos, onEvent = onEvent)

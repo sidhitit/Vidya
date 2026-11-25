@@ -27,7 +27,7 @@ import com.cf.vidya.designsystem.components.SkeletonBox
 import com.cf.vidya.designsystem.theme.VidyaColors
 import com.cf.vidya.designsystem.theme.VidyaSpacing
 import com.cf.vidya.designsystem.theme.VidyaTheme
-import com.cf.vidya.feature.common.messageRes
+import com.cf.vidya.feature.common.userMessage
 import com.cf.vidya.shared.core.AppError
 import com.cf.vidya.shared.domain.model.Series
 import com.cf.vidya.shared.presentation.library.LibraryEvent
@@ -63,7 +63,7 @@ fun LibraryScreen(
         when {
             state.isLoading -> LibrarySkeleton()
             error != null -> ErrorState(
-                message = stringResource(error.messageRes()),
+                message = error.userMessage(),
                 onRetry = { onEvent(LibraryEvent.RetryClicked) },
             )
             state.isEmpty -> EmptyState(

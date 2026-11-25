@@ -13,12 +13,14 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun HomeRoute(
     onOpenSeries: (String) -> Unit,
+    onOpenVideo: (String) -> Unit,
     onOpenSearch: () -> Unit,
     onOpenProfile: () -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val openSeries by rememberUpdatedState(onOpenSeries)
+    val openVideo by rememberUpdatedState(onOpenVideo)
     val openSearch by rememberUpdatedState(onOpenSearch)
     val openProfile by rememberUpdatedState(onOpenProfile)
 
@@ -26,6 +28,7 @@ fun HomeRoute(
         viewModel.effects.collect { effect ->
             when (effect) {
                 is HomeEffect.OpenSeries -> openSeries(effect.seriesId)
+                is HomeEffect.OpenVideo -> openVideo(effect.videoId)
                 HomeEffect.OpenSearch -> openSearch()
                 HomeEffect.OpenProfile -> openProfile()
             }

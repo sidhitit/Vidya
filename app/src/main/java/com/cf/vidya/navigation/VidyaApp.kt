@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -68,6 +69,7 @@ fun VidyaApp(navController: NavHostController = rememberNavController()) {
             composable<HomeDestination> {
                 HomeRoute(
                     onOpenSeries = { navController.navigate(SeriesDestination(it)) },
+                    onOpenVideo = { navController.navigate(VideoDestination(it)) },
                     onOpenSearch = { navController.navigate(SearchDestination) },
                     onOpenProfile = { navController.navigate(ProfileDestination) },
                 )
@@ -109,6 +111,11 @@ fun VidyaApp(navController: NavHostController = rememberNavController()) {
             composable<SeriesDestination> { entry ->
                 val route = entry.toRoute<SeriesDestination>()
                 PlaceholderScreen("${stringResource(R.string.series)} ${route.seriesId}")
+            }
+            // TODO: video detail → Play → GET /videos/:id/playback → player, once designs arrive
+            composable<VideoDestination> { entry ->
+                val route = entry.toRoute<VideoDestination>()
+                PlaceholderScreen("${stringResource(R.string.video)} ${route.videoId}")
             }
         }
 

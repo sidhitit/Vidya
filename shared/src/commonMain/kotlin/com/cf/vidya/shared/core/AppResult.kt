@@ -11,6 +11,8 @@ sealed interface AppError {
     data object Unauthorized : AppError
     data object InvalidOtp : AppError
     data class Server(val code: Int) : AppError
+    /** An error the backend explained: [code] for app logic, [message] is written for the user. */
+    data class Api(val code: String, val message: String) : AppError
     data class Unknown(val message: String? = null) : AppError
 }
 

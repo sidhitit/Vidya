@@ -39,7 +39,7 @@ import com.cf.vidya.designsystem.components.VidyaTextField
 import com.cf.vidya.designsystem.theme.VidyaColors
 import com.cf.vidya.designsystem.theme.VidyaSpacing
 import com.cf.vidya.designsystem.theme.VidyaTheme
-import com.cf.vidya.feature.common.messageRes
+import com.cf.vidya.feature.common.userMessage
 import com.cf.vidya.shared.domain.model.AuthRules
 import com.cf.vidya.shared.presentation.login.LoginEvent
 import com.cf.vidya.shared.presentation.login.LoginState
@@ -69,7 +69,7 @@ fun LoginScreen(
         val error = state.error
         val errorText = when {
             state.showInvalidMobile -> stringResource(R.string.error_invalid_mobile)
-            error != null -> stringResource(error.messageRes())
+            error != null -> error.userMessage()
             else -> null
         }
         VidyaTextField(

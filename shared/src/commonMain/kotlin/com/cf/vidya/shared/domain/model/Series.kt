@@ -24,6 +24,7 @@ data class ContinueWatching(
 }
 
 data class HomeFeed(
-    val featured: List<Series>,
+    /** Home carousel: GET /home → trending. */
+    val trending: List<Video>,
     val continueWatching: List<ContinueWatching>,
 )

@@ -9,7 +9,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cf.vidya.feature.common.AppLinks
 import com.cf.vidya.feature.common.emailSupport
-import com.cf.vidya.feature.common.messageRes
+import com.cf.vidya.feature.common.userMessage
 import com.cf.vidya.feature.common.openUrl
 import com.cf.vidya.feature.common.shareApp
 import com.cf.vidya.shared.presentation.settings.SettingsEffect
@@ -37,7 +37,7 @@ fun SettingsRoute(
                 SettingsEffect.OpenPrivacyPolicy -> context.openUrl(AppLinks.PRIVACY_URL)
                 SettingsEffect.LoggedOut -> loggedOut()
                 is SettingsEffect.ShowError ->
-                    Toast.makeText(context, effect.error.messageRes(), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, effect.error.userMessage(context), Toast.LENGTH_SHORT).show()
             }
         }
     }

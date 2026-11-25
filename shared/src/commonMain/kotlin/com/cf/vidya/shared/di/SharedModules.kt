@@ -1,11 +1,14 @@
 package com.cf.vidya.shared.di
 
-import com.cf.vidya.shared.data.fake.FakeAuthRepository
+import com.cf.vidya.shared.core.network.createHttpClient
 import com.cf.vidya.shared.data.fake.FakeExploreRepository
 import com.cf.vidya.shared.data.fake.FakeLibraryRepository
 import com.cf.vidya.shared.data.fake.FakeProfileRepository
-import com.cf.vidya.shared.data.fake.FakeSeriesRepository
 import com.cf.vidya.shared.data.fake.FakeSubscriptionRepository
+import com.cf.vidya.shared.data.remote.auth.AuthApi
+import com.cf.vidya.shared.data.remote.home.HomeApi
+import com.cf.vidya.shared.data.repository.RemoteAuthRepository
+import com.cf.vidya.shared.data.repository.RemoteSeriesRepository
 import com.cf.vidya.shared.domain.repository.AuthRepository
 import com.cf.vidya.shared.domain.repository.ExploreRepository
 import com.cf.vidya.shared.domain.repository.LibraryRepository
@@ -36,10 +39,19 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-// Swap the Fake repositories for the real implementations in the backend phase — nothing else changes.
+/** Name of the Koin property that switches HTTP logging on (the app sets it for debug builds). */
+const val HTTP_LOGGING_PROPERTY = "httpLogging"
+
+val networkModule = module {
+    single { createHttpClient(enableLogging = getProperty(HTTP_LOGGING_PROPERTY, false)) }
+    single { AuthApi(get()) }
+    single { HomeApi(get()) }
+}
+
+// Fake repositories are swapped for real ones as each API is integrated — nothing else changes.
 val dataModule = module {
-    single<SeriesRepository> { FakeSeriesRepository() }
-    single<AuthRepository> { FakeAuthRepository() }
+    single<SeriesRepository> { RemoteSeriesRepository(get()) }
+    single<AuthRepository> { RemoteAuthRepository(get(), get(), get()) }
     single<LibraryRepository> { FakeLibraryRepository() }
     single<ProfileRepository> { FakeProfileRepository() }
     single<ExploreRepository> { FakeExploreRepository() }
@@ -72,4 +84,4 @@ val presentationModule = module {
     viewModel { params -> OtpViewModel(mobile = params.get(), sendOtp = get(), verifyOtp = get()) }
 }
 
-val sharedModules = listOf(dataModule, domainModule, presentationModule)
+val sharedModules = listOf(networkModule, dataModule, domainModule, presentationModule)

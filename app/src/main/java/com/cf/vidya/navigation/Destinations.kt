@@ -20,6 +20,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object ManageSubscriptionDestination
 @Serializable data object SearchDestination
 @Serializable data class SeriesDestination(val seriesId: String)
+@Serializable data class VideoDestination(val videoId: String)
 
 /** The four bottom-bar tabs. */
 enum class TopLevelDestination(

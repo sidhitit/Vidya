@@ -43,7 +43,8 @@ import com.cf.vidya.designsystem.theme.VidyaTheme
 fun PosterCard(
     posterUrl: String,
     contentDescription: String,
-    viewCount: Long,
+    /** Hidden when null: the backend doesn't send view counts yet. */
+    viewCount: Long?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     progress: Float? = null,
@@ -64,12 +65,14 @@ fun PosterCard(
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
         )
-        ViewCountBadge(
-            count = viewCount,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(VidyaSpacing.s),
-        )
+        if (viewCount != null) {
+            ViewCountBadge(
+                count = viewCount,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(VidyaSpacing.s),
+            )
+        }
         if (progress != null) {
             WatchProgressBar(
                 progress = progress,
