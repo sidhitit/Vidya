@@ -83,7 +83,6 @@ import com.cf.vidya.designsystem.theme.VidyaTheme
 import com.cf.vidya.feature.common.userMessage
 import com.cf.vidya.shared.core.AppError
 import com.cf.vidya.shared.domain.model.ContinueWatching
-import com.cf.vidya.shared.domain.model.Series
 import com.cf.vidya.shared.domain.model.Video
 import com.cf.vidya.shared.presentation.home.HomeEvent
 import com.cf.vidya.shared.presentation.home.HomeState
@@ -137,7 +136,7 @@ private fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
             item(key = "continue_watching") {
                 ContinueWatchingRow(
                     items = state.continueWatching,
-                    onSeriesClick = { onEvent(HomeEvent.SeriesClicked(it)) },
+                    onVideoClick = { onEvent(HomeEvent.VideoClicked(it)) },
                 )
             }
         }
@@ -428,15 +427,15 @@ private fun PagerDots(count: Int, current: Int) {
 }
 
 @Composable
-private fun ContinueWatchingRow(items: List<ContinueWatching>, onSeriesClick: (String) -> Unit) {
+private fun ContinueWatchingRow(items: List<ContinueWatching>, onVideoClick: (String) -> Unit) {
     Column(modifier = Modifier.padding(top = VidyaSpacing.xl)) {
         SectionTitle(stringResource(R.string.continue_watching))
         LazyRow(
             contentPadding = PaddingValues(horizontal = VidyaSpacing.l),
             horizontalArrangement = Arrangement.spacedBy(VidyaSpacing.m),
         ) {
-            items(items, key = { it.series.id }) { item ->
-                ContinueWatchingCard(item = item, onClick = { onSeriesClick(item.series.id) })
+            items(items, key = { it.video.id }) { item ->
+                ContinueWatchingCard(item = item, onClick = { onVideoClick(item.video.id) })
             }
         }
     }
@@ -450,9 +449,9 @@ private fun ContinueWatchingCard(item: ContinueWatching, onClick: () -> Unit) {
             .clickable(onClick = onClick),
     ) {
         PosterCard(
-            posterUrl = item.series.posterUrl,
-            contentDescription = item.series.title,
-            viewCount = item.series.viewCount,
+            posterUrl = item.video.thumbnailUrl,
+            contentDescription = item.video.title,
+            viewCount = null, // not in the API yet
             onClick = onClick,
             progress = item.progress,
             modifier = Modifier
@@ -461,17 +460,19 @@ private fun ContinueWatchingCard(item: ContinueWatching, onClick: () -> Unit) {
         )
         Spacer(Modifier.height(VidyaSpacing.s))
         Text(
-            text = item.series.title,
+            text = item.video.title,
             style = MaterialTheme.typography.bodyMedium,
             color = VidyaColors.TextPrimary,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        Text(
-            text = stringResource(R.string.episode_progress, item.lastEpisodeNumber, item.series.totalEpisodes),
-            style = MaterialTheme.typography.bodySmall,
-            color = VidyaColors.TextSecondary,
-        )
+        item.minutesLeft?.let { minutes ->
+            Text(
+                text = stringResource(R.string.minutes_left, minutes),
+                style = MaterialTheme.typography.bodySmall,
+                color = VidyaColors.TextSecondary,
+            )
+        }
     }
 }
 
@@ -502,14 +503,14 @@ private fun HomeSkeleton() {
 
 // region Previews
 
-private val previewSeries = List(5) { index ->
-    Series(
-        id = "s$index",
+private val previewVideos = List(5) { index ->
+    Video(
+        id = "v$index",
         title = "Multiple Loans kaise Manage karein?",
-        posterUrl = "",
-        viewCount = 750_000,
-        totalEpisodes = 10,
-        isPremium = index % 2 == 0,
+        thumbnailUrl = "",
+        durationSeconds = 420,
+        isFree = index % 2 != 0,
+        creatorName = "Seekho Academy",
     )
 }
 
@@ -520,10 +521,8 @@ private fun HomeContentPreview() {
         HomeScreen(
             state = HomeState(
                 isLoading = false,
-                trending = previewSeries.map {
-                    Video(it.id, it.title, it.posterUrl, durationSeconds = 420, isFree = !it.isPremium, creatorName = null)
-                },
-                continueWatching = previewSeries.map { ContinueWatching(it, lastEpisodeNumber = 9) },
+                trending = previewVideos,
+                continueWatching = previewVideos.map { ContinueWatching(it, positionSeconds = 150) },
             ),
             onEvent = {},
         )

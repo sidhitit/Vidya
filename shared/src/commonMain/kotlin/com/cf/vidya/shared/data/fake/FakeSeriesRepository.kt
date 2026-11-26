@@ -3,6 +3,7 @@ package com.cf.vidya.shared.data.fake
 import com.cf.vidya.shared.core.AppResult
 import com.cf.vidya.shared.domain.model.ContinueWatching
 import com.cf.vidya.shared.domain.model.HomeFeed
+import com.cf.vidya.shared.domain.model.Series
 import com.cf.vidya.shared.domain.model.Video
 import com.cf.vidya.shared.domain.repository.SeriesRepository
 import kotlinx.coroutines.delay
@@ -22,11 +23,12 @@ class FakeSeriesRepository : SeriesRepository {
         return AppResult.Success(continueWatching())
     }
 
-    private fun trending() = SampleData.series.take(5).map {
-        Video(it.id, it.title, it.posterUrl, durationSeconds = 420, isFree = !it.isPremium, creatorName = null)
-    }
+    private fun trending() = SampleData.series.take(5).map { it.toVideo() }
 
     private fun continueWatching() = SampleData.series.drop(2).mapIndexed { index, item ->
-        ContinueWatching(item, lastEpisodeNumber = (index * 3 + 2).coerceAtMost(item.totalEpisodes))
+        ContinueWatching(item.toVideo(), positionSeconds = (index + 1) * 90)
     }
+
+    private fun Series.toVideo() =
+        Video(id, title, posterUrl, durationSeconds = 420, isFree = !isPremium, creatorName = null)
 }

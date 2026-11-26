@@ -1,6 +1,7 @@
 package com.cf.vidya.shared.data.remote.home
 
 import com.cf.vidya.shared.core.network.mediaUrl
+import com.cf.vidya.shared.domain.model.ContinueWatching
 import com.cf.vidya.shared.domain.model.Video
 
 /** API shape → app shape. If the backend renames a field, only this file and the DTOs change. */
@@ -12,3 +13,10 @@ fun VideoDto.toDomain() = Video(
     isFree = isFree,
     creatorName = creator?.name,
 )
+
+/** Null when the video has no progress or is finished, so it doesn't belong in Continue Watching. */
+fun VideoDto.toContinueWatching(): ContinueWatching? {
+    val progress = progress ?: return null
+    if (progress.completed) return null
+    return ContinueWatching(video = toDomain(), positionSeconds = progress.positionSeconds)
+}

@@ -110,6 +110,7 @@ fun VidyaApp(navController: NavHostController = rememberNavController()) {
                 ProfileRoute(
                     onBack = { navController.popBackStack() },
                     onOpenSeries = { navController.navigate(SeriesDestination(it)) },
+                    onOpenVideo = { navController.navigate(VideoDestination(it)) },
                     onOpenPremium = { navController.navigateToTab(TopLevelDestination.PREMIUM) },
                     onOpenSettings = { navController.navigate(SettingsDestination) },
                     onOpenManageSubscription = { navController.navigate(ManageSubscriptionDestination) },

@@ -20,6 +20,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun ProfileRoute(
     onBack: () -> Unit,
     onOpenSeries: (String) -> Unit,
+    onOpenVideo: (String) -> Unit,
     onOpenPremium: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenManageSubscription: () -> Unit,
@@ -30,6 +31,7 @@ fun ProfileRoute(
     val clipboard = LocalClipboard.current
     val back by rememberUpdatedState(onBack)
     val openSeries by rememberUpdatedState(onOpenSeries)
+    val openVideo by rememberUpdatedState(onOpenVideo)
     val openPremium by rememberUpdatedState(onOpenPremium)
     val openSettings by rememberUpdatedState(onOpenSettings)
     val openManageSubscription by rememberUpdatedState(onOpenManageSubscription)
@@ -39,6 +41,7 @@ fun ProfileRoute(
             when (effect) {
                 ProfileEffect.GoBack -> back()
                 is ProfileEffect.OpenSeries -> openSeries(effect.seriesId)
+                is ProfileEffect.OpenVideo -> openVideo(effect.videoId)
                 ProfileEffect.OpenPremium -> openPremium()
                 ProfileEffect.OpenSettings -> openSettings()
                 ProfileEffect.OpenManageSubscription -> openManageSubscription()

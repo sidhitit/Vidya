@@ -26,6 +26,7 @@ class ProfileViewModel(
             ProfileEvent.ManageSubscriptionClicked -> sendEffect(ProfileEffect.OpenManageSubscription)
             ProfileEvent.GetPremiumClicked -> sendEffect(ProfileEffect.OpenPremium)
             is ProfileEvent.SeriesClicked -> sendEffect(ProfileEffect.OpenSeries(event.seriesId))
+            is ProfileEvent.VideoClicked -> sendEffect(ProfileEffect.OpenVideo(event.videoId))
         }
     }
 

@@ -4,13 +4,14 @@ import com.cf.vidya.shared.core.network.createHttpClient
 import com.cf.vidya.shared.core.session.SessionEvents
 import com.cf.vidya.shared.data.fake.FakeExploreRepository
 import com.cf.vidya.shared.data.fake.FakeLibraryRepository
-import com.cf.vidya.shared.data.fake.FakeProfileRepository
 import com.cf.vidya.shared.data.fake.FakeSubscriptionRepository
 import com.cf.vidya.shared.data.local.TokenStore
 import com.cf.vidya.shared.data.remote.auth.AuthApi
 import com.cf.vidya.shared.data.remote.auth.installBearerAuth
 import com.cf.vidya.shared.data.remote.home.HomeApi
+import com.cf.vidya.shared.data.remote.me.MeApi
 import com.cf.vidya.shared.data.repository.RemoteAuthRepository
+import com.cf.vidya.shared.data.repository.RemoteProfileRepository
 import com.cf.vidya.shared.data.repository.RemoteSeriesRepository
 import com.cf.vidya.shared.domain.repository.AuthRepository
 import com.cf.vidya.shared.domain.repository.ExploreRepository
@@ -58,14 +59,15 @@ val networkModule = module {
     }
     single { AuthApi(get()) }
     single { HomeApi(get()) }
+    single { MeApi(get()) }
 }
 
 // Fake repositories are swapped for real ones as each API is integrated — nothing else changes.
 val dataModule = module {
-    single<SeriesRepository> { RemoteSeriesRepository(get()) }
+    single<SeriesRepository> { RemoteSeriesRepository(get(), get()) }
     single<AuthRepository> { RemoteAuthRepository(get(), get(), get()) }
     single<LibraryRepository> { FakeLibraryRepository() }
-    single<ProfileRepository> { FakeProfileRepository() }
+    single<ProfileRepository> { RemoteProfileRepository(get()) }
     single<ExploreRepository> { FakeExploreRepository() }
     single<SubscriptionRepository> { FakeSubscriptionRepository() }
 }

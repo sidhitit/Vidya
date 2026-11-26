@@ -9,18 +9,26 @@ data class Series(
     val isPremium: Boolean,
 )
 
-/** A series the user has started, with where they left off. */
+/** A video the user started and hasn't finished, with where they stopped. */
 data class ContinueWatching(
-    val series: Series,
-    val lastEpisodeNumber: Int,
+    val video: Video,
+    val positionSeconds: Int,
 ) {
-    /**
-     * How far through the series the user is, from 0 to 1 (Ep 9 of 10 → 0.9).
-     * Counted in episodes for now; the backend may later send exact watch time.
-     */
+    /** How far through the video the user is, from 0 to 1 (2 min of 6 → 0.33). 0 if the length is unknown. */
     val progress: Float
-        get() = if (series.totalEpisodes <= 0) 0f
-        else (lastEpisodeNumber.toFloat() / series.totalEpisodes).coerceIn(0f, 1f)
+        get() {
+            val duration = video.durationSeconds ?: return 0f
+            if (duration <= 0) return 0f
+            return (positionSeconds.toFloat() / duration).coerceIn(0f, 1f)
+        }
+
+    /** Whole minutes left, rounded up so a few seconds still reads "1 min"; null if the length is unknown. */
+    val minutesLeft: Int?
+        get() {
+            val duration = video.durationSeconds ?: return null
+            val secondsLeft = (duration - positionSeconds).coerceAtLeast(0)
+            return (secondsLeft + 59) / 60
+        }
 }
 
 data class HomeFeed(

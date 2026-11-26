@@ -56,6 +56,7 @@ import com.cf.vidya.shared.core.AppError
 import com.cf.vidya.shared.domain.model.ContinueWatching
 import com.cf.vidya.shared.domain.model.Series
 import com.cf.vidya.shared.domain.model.UserProfile
+import com.cf.vidya.shared.domain.model.Video
 import com.cf.vidya.shared.domain.usecase.ProfileOverview
 import com.cf.vidya.shared.presentation.profile.ProfileEvent
 import com.cf.vidya.shared.presentation.profile.ProfileState
@@ -133,8 +134,10 @@ private fun ProfileContent(overview: ProfileOverview, onEvent: (ProfileEvent) ->
             item(key = "library") {
                 PosterSection(
                     title = stringResource(R.string.my_library),
-                    posters = overview.library.map { it to null },
-                    onSeriesClick = onSeriesClick,
+                    posters = overview.library.map {
+                        Poster(it.id, it.posterUrl, it.title, it.viewCount, progress = null)
+                    },
+                    onPosterClick = onSeriesClick,
                 )
             }
         }
@@ -142,8 +145,10 @@ private fun ProfileContent(overview: ProfileOverview, onEvent: (ProfileEvent) ->
             item(key = "continue_watching") {
                 PosterSection(
                     title = stringResource(R.string.continue_watching),
-                    posters = overview.continueWatching.map { it.series to it.progress },
-                    onSeriesClick = onSeriesClick,
+                    posters = overview.continueWatching.map {
+                        Poster(it.video.id, it.video.thumbnailUrl, it.video.title, viewCount = null, progress = it.progress)
+                    },
+                    onPosterClick = { onEvent(ProfileEvent.VideoClicked(it)) },
                 )
             }
         }
@@ -270,12 +275,22 @@ private fun BenefitItem(benefit: Benefit, modifier: Modifier = Modifier) {
     }
 }
 
-/** A titled row of posters; each poster can carry a watch progress (null = no bar). */
+/** One card in a [PosterSection]: a series (My Library) or a video (Continue Watching). */
+private data class Poster(
+    val id: String,
+    val imageUrl: String,
+    val title: String,
+    val viewCount: Long?,
+    /** Watch progress bar from 0 to 1; null = no bar. */
+    val progress: Float?,
+)
+
+/** A titled row of posters. */
 @Composable
 private fun PosterSection(
     title: String,
-    posters: List<Pair<Series, Float?>>,
-    onSeriesClick: (String) -> Unit,
+    posters: List<Poster>,
+    onPosterClick: (String) -> Unit,
 ) {
     Column {
         SectionTitle(text = title)
@@ -283,13 +298,13 @@ private fun PosterSection(
             contentPadding = PaddingValues(horizontal = VidyaSpacing.l),
             horizontalArrangement = Arrangement.spacedBy(VidyaSpacing.m),
         ) {
-            items(posters, key = { it.first.id }) { (item, progress) ->
+            items(posters, key = { it.id }) { poster ->
                 PosterCard(
-                    posterUrl = item.posterUrl,
-                    contentDescription = item.title,
-                    viewCount = item.viewCount,
-                    onClick = { onSeriesClick(item.id) },
-                    progress = progress,
+                    posterUrl = poster.imageUrl,
+                    contentDescription = poster.title,
+                    viewCount = poster.viewCount,
+                    onClick = { onPosterClick(poster.id) },
+                    progress = poster.progress,
                     modifier = Modifier
                         .width(PosterWidth)
                         .aspectRatio(PosterAspectRatio),
@@ -380,7 +395,9 @@ private val previewSeries = List(4) { index ->
 private fun previewOverview(isPremium: Boolean) = ProfileOverview(
     profile = UserProfile(id = "241378600", isPremium = isPremium),
     library = previewSeries,
-    continueWatching = previewSeries.map { ContinueWatching(it, lastEpisodeNumber = 3) },
+    continueWatching = previewSeries.map {
+        ContinueWatching(Video(it.id, it.title, "", durationSeconds = 420, isFree = false, creatorName = null), positionSeconds = 140)
+    },
 )
 
 @Preview(showBackground = true, heightDp = 800)

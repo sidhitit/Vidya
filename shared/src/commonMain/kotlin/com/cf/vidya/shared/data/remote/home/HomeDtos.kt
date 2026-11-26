@@ -1,13 +1,12 @@
 package com.cf.vidya.shared.data.remote.home
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonElement
 
 @Serializable
 data class HomeDto(
     val trending: List<VideoDto> = emptyList(),
-    // Shape unknown until we're logged in; keep it raw for now
-    @SerialName("continue_watching") val continueWatching: List<JsonElement> = emptyList(),
+    // Only filled for a logged-in user (needs a valid token).
+    @SerialName("continue_watching") val continueWatching: List<VideoDto> = emptyList(),
 )
 
 @Serializable
@@ -19,6 +18,14 @@ data class VideoDto(
     @SerialName("is_free") val isFree: Boolean = false,
     @SerialName("thumbnail_path") val thumbnailPath: String? = null,
     val creator: CreatorDto? = null,
+    /** Where the user stopped; only in Continue Watching and history. */
+    val progress: ProgressDto? = null,
+)
+
+@Serializable
+data class ProgressDto(
+    @SerialName("position_seconds") val positionSeconds: Int,
+    val completed: Boolean = false,
 )
 
 @Serializable

@@ -17,6 +17,7 @@ sealed interface ProfileEvent {
     data object ManageSubscriptionClicked : ProfileEvent
     data object GetPremiumClicked : ProfileEvent
     data class SeriesClicked(val seriesId: String) : ProfileEvent
+    data class VideoClicked(val videoId: String) : ProfileEvent
 }
 
 sealed interface ProfileEffect {
@@ -26,4 +27,5 @@ sealed interface ProfileEffect {
     data object OpenManageSubscription : ProfileEffect
     data object OpenPremium : ProfileEffect
     data class OpenSeries(val seriesId: String) : ProfileEffect
+    data class OpenVideo(val videoId: String) : ProfileEffect
 }

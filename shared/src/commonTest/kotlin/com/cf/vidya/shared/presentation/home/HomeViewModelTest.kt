@@ -5,7 +5,6 @@ import com.cf.vidya.shared.core.AppError
 import com.cf.vidya.shared.core.AppResult
 import com.cf.vidya.shared.domain.model.ContinueWatching
 import com.cf.vidya.shared.domain.model.HomeFeed
-import com.cf.vidya.shared.domain.model.Series
 import com.cf.vidya.shared.domain.model.Video
 import com.cf.vidya.shared.domain.repository.SeriesRepository
 import com.cf.vidya.shared.domain.usecase.GetHomeFeedUseCase
@@ -27,10 +26,10 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
 
-    private val series = Series("s1", "Excel Mastery", "", 310_000, 15, isPremium = true)
+    private val video = Video("v1", "Stock Market Basics", "", 420, isFree = true, creatorName = null)
     private val feed = HomeFeed(
-        trending = listOf(Video("v1", "Stock Market Basics", "", 420, isFree = true, creatorName = null)),
-        continueWatching = listOf(ContinueWatching(series, lastEpisodeNumber = 3)),
+        trending = listOf(video),
+        continueWatching = listOf(ContinueWatching(video, positionSeconds = 120)),
     )
 
     @BeforeTest
