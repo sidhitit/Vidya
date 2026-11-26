@@ -3,10 +3,12 @@ package com.cf.vidya.shared.data.repository
 import com.cf.vidya.shared.core.AppError
 import com.cf.vidya.shared.core.AppResult
 import com.cf.vidya.shared.core.network.createHttpClient
+import com.cf.vidya.shared.core.session.SessionEvents
 import com.cf.vidya.shared.data.local.AuthTokens
 import com.cf.vidya.shared.data.local.DeviceInfo
 import com.cf.vidya.shared.data.local.TokenStore
 import com.cf.vidya.shared.data.remote.auth.AuthApi
+import com.cf.vidya.shared.data.remote.auth.installBearerAuth
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
@@ -44,10 +46,17 @@ class RemoteAuthRepositoryTest {
     /** A repository talking to a fake server that answers every request with [reply]. */
     private fun repository(reply: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
         RemoteAuthRepository(
-            api = AuthApi(createHttpClient(enableLogging = false, engine = MockEngine { request ->
-                requests += request
-                reply(request)
-            })),
+            api = AuthApi(
+                createHttpClient(
+                    enableLogging = false,
+                    engine = MockEngine { request ->
+                        requests += request
+                        reply(request)
+                    },
+                    // Same token handling as the app, so the tests see the real headers.
+                    auth = { installBearerAuth(tokenStore, SessionEvents()) },
+                ),
+            ),
             tokenStore = tokenStore,
             device = TestDevice,
         )
@@ -114,5 +123,30 @@ class RemoteAuthRepositoryTest {
         val request = requests.single()
         assertEquals("/api/v1/auth/logout", request.url.encodedPath)
         assertEquals("Bearer access-1", request.headers[HttpHeaders.Authorization])
+    }
+
+    @Test
+    fun wrongOtpSendsNoTokenAndDoesNotTriggerARefresh() = runTest {
+        tokenStore.save(AuthTokens("old-access", "old-refresh")) // e.g. left over from a previous session
+        val repo = repository {
+            json("""{"success":false,"error":{"code":"OTP_INVALID","message":"Incorrect OTP."}}""", HttpStatusCode.Unauthorized)
+        }
+
+        repo.verifyOtp("9876543210", "000000")
+
+        val request = requests.single() // no refresh call after the 401
+        assertNull(request.headers[HttpHeaders.Authorization])
+    }
+
+    @Test
+    fun isLoggedInFollowsTheSavedSession() = runTest {
+        val repo = repository { json("""{"success":true,"data":{}}""") }
+        assertEquals(false, repo.isLoggedIn())
+
+        tokenStore.save(AuthTokens("access-1", "refresh-1"))
+        assertEquals(true, repo.isLoggedIn())
+
+        repo.logout()
+        assertEquals(false, repo.isLoggedIn())
     }
 }

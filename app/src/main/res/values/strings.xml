@@ -76,6 +76,7 @@
     <string name="coming_soon">Design coming soon</string>
     <string name="series">Series</string>
     <string name="video">Video</string>
+    <string name="session_expired">Your session has expired. Please log in again.</string>
     <string name="search">Search</string>
 
     <!-- Premium tab -->

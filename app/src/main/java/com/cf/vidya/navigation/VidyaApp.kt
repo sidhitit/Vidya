@@ -5,10 +5,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavHostController
@@ -32,10 +36,29 @@ import com.cf.vidya.feature.premium.PremiumRoute
 import com.cf.vidya.feature.profile.ProfileRoute
 import com.cf.vidya.feature.settings.ManageSubscriptionRoute
 import com.cf.vidya.feature.settings.SettingsRoute
+import com.cf.vidya.shared.core.session.SessionEvents
+import com.cf.vidya.shared.domain.usecase.IsLoggedInUseCase
+import org.koin.compose.koinInject
 
 /** App root: the navigation graph plus the floating bottom bar on tab screens. */
 @Composable
 fun VidyaApp(navController: NavHostController = rememberNavController()) {
+    // A saved session opens straight to Home; decided once, while the splash screen is up.
+    val isLoggedIn = koinInject<IsLoggedInUseCase>()
+    val startDestination: Any = remember { if (isLoggedIn()) HomeDestination else LoginDestination }
+
+    // The server rejected our refresh token (expired, or the session was ended elsewhere): back to Login.
+    val sessionEvents = koinInject<SessionEvents>()
+    val context = LocalContext.current
+    LaunchedEffect(sessionEvents) {
+        sessionEvents.expired.collect {
+            Toast.makeText(context, R.string.session_expired, Toast.LENGTH_LONG).show()
+            navController.navigate(LoginDestination) {
+                popUpTo(navController.graph.id) { inclusive = true }
+            }
+        }
+    }
+
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val selectedTab = TopLevelDestination.entries.indexOfFirst { it.matches(currentDestination) }
@@ -47,8 +70,7 @@ fun VidyaApp(navController: NavHostController = rememberNavController()) {
     ) {
         NavHost(
             navController = navController,
-            // TODO: start at Home when a saved session exists (needs local storage, backend phase).
-            startDestination = LoginDestination,
+            startDestination = startDestination,
             modifier = Modifier.fillMaxSize(),
         ) {
             composable<LoginDestination> {

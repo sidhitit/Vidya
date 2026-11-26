@@ -26,9 +26,17 @@ val ApiJson = Json {
  * [enableLogging] prints requests and responses to Logcat (search "HttpClient");
  * debug builds only, since bodies contain phone numbers and tokens.
  * [engine] is for tests (a fake server); the app uses the platform default (OkHttp on Android).
+ * [auth] installs login-token handling (see installBearerAuth); left out, requests go without a token.
  */
-fun createHttpClient(enableLogging: Boolean, engine: HttpClientEngine? = null): HttpClient {
-    val config: HttpClientConfig<*>.() -> Unit = { configure(enableLogging) }
+fun createHttpClient(
+    enableLogging: Boolean,
+    engine: HttpClientEngine? = null,
+    auth: (HttpClientConfig<*>.() -> Unit)? = null,
+): HttpClient {
+    val config: HttpClientConfig<*>.() -> Unit = {
+        configure(enableLogging)
+        auth?.invoke(this)
+    }
     return if (engine != null) HttpClient(engine, config) else HttpClient(config)
 }
 

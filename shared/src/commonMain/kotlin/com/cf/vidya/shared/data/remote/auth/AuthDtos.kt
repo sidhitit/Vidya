@@ -40,3 +40,6 @@ data class UserDto(
     val name: String? = null,
     val preferredLanguage: String? = null,
 )
+
+@Serializable
+data class RefreshTokenRequest(val refreshToken: String)

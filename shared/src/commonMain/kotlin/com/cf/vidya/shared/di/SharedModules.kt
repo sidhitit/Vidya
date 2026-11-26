@@ -1,11 +1,14 @@
 package com.cf.vidya.shared.di
 
 import com.cf.vidya.shared.core.network.createHttpClient
+import com.cf.vidya.shared.core.session.SessionEvents
 import com.cf.vidya.shared.data.fake.FakeExploreRepository
 import com.cf.vidya.shared.data.fake.FakeLibraryRepository
 import com.cf.vidya.shared.data.fake.FakeProfileRepository
 import com.cf.vidya.shared.data.fake.FakeSubscriptionRepository
+import com.cf.vidya.shared.data.local.TokenStore
 import com.cf.vidya.shared.data.remote.auth.AuthApi
+import com.cf.vidya.shared.data.remote.auth.installBearerAuth
 import com.cf.vidya.shared.data.remote.home.HomeApi
 import com.cf.vidya.shared.data.repository.RemoteAuthRepository
 import com.cf.vidya.shared.data.repository.RemoteSeriesRepository
@@ -20,6 +23,7 @@ import com.cf.vidya.shared.domain.usecase.GetHomeFeedUseCase
 import com.cf.vidya.shared.domain.usecase.GetProfileOverviewUseCase
 import com.cf.vidya.shared.domain.usecase.GetSavedSeriesUseCase
 import com.cf.vidya.shared.domain.usecase.GetTrialOfferUseCase
+import com.cf.vidya.shared.domain.usecase.IsLoggedInUseCase
 import com.cf.vidya.shared.domain.usecase.LogoutUseCase
 import com.cf.vidya.shared.domain.usecase.SendOtpUseCase
 import com.cf.vidya.shared.domain.usecase.SetSeriesSavedUseCase
@@ -43,7 +47,15 @@ import org.koin.dsl.module
 const val HTTP_LOGGING_PROPERTY = "httpLogging"
 
 val networkModule = module {
-    single { createHttpClient(enableLogging = getProperty(HTTP_LOGGING_PROPERTY, false)) }
+    single { SessionEvents() }
+    single {
+        val tokenStore = get<TokenStore>()
+        val sessionEvents = get<SessionEvents>()
+        createHttpClient(
+            enableLogging = getProperty(HTTP_LOGGING_PROPERTY, false),
+            auth = { installBearerAuth(tokenStore, sessionEvents) },
+        )
+    }
     single { AuthApi(get()) }
     single { HomeApi(get()) }
 }
@@ -60,6 +72,7 @@ val dataModule = module {
 
 val domainModule = module {
     factoryOf(::GetHomeFeedUseCase)
+    factoryOf(::IsLoggedInUseCase)
     factoryOf(::SendOtpUseCase)
     factoryOf(::VerifyOtpUseCase)
     factoryOf(::GetSavedSeriesUseCase)

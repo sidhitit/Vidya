@@ -28,15 +28,22 @@ class RemoteAuthRepository(
             device = DeviceDto(device.deviceId, device.deviceName, device.platform),
         )
         return api.verifyOtp(request)
-            .onSuccess { tokenStore.save(AuthTokens(it.accessToken, it.refreshToken)) }
+            .onSuccess {
+                tokenStore.save(AuthTokens(it.accessToken, it.refreshToken))
+                api.clearAuthCache() // so requests use the new session, not one cached from before
+            }
             .map { }
     }
+
+    override fun isLoggedIn(): Boolean = tokenStore.get() != null
 
     override suspend fun logout(): AppResult<Unit> {
         // Tell the server to end the session, but log out on this phone even if that fails
         // (e.g. no internet): the user asked to leave, and the token expires on its own.
-        tokenStore.get()?.let { api.logout(it.accessToken) }
+        // Order matters: the Auth plugin reads the token from tokenStore, so call the server before clearing it.
+        if (tokenStore.get() != null) api.logout()
         tokenStore.clear()
+        api.clearAuthCache() // so the next login doesn't send this session's token
         return AppResult.Success(Unit)
     }
 }

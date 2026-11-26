@@ -18,6 +18,8 @@ class FakeAuthRepository : AuthRepository {
         return if (otp == VALID_OTP) AppResult.Success(Unit) else AppResult.Failure(AppError.InvalidOtp)
     }
 
+    override fun isLoggedIn(): Boolean = false
+
     override suspend fun logout(): AppResult<Unit> {
         delay(500)
         return AppResult.Success(Unit)
