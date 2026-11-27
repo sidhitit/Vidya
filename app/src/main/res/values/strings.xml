@@ -74,8 +74,22 @@
     <string name="error_network">No internet connection. Check your network and try again.</string>
     <string name="error_generic">Something went wrong. Please try again.</string>
     <string name="coming_soon">Design coming soon</string>
-    <string name="series">Series</string>
-    <string name="video">Video</string>
+
+    <!-- Series -->
+    <string name="play_episode">Play Ep %1$d</string>
+    <string name="episodes">Episodes</string>
+    <string name="episode_label">Ep-%1$d/%2$d</string>
+    <string name="episode_length">%1$s Min</string>
+    <string name="series_no_episodes">Episodes are coming soon.</string>
+
+    <!-- Player -->
+    <string name="player_locked">Get Premium to watch this video</string>
+    <string name="player_stream_error">This video couldn\'t be played.</string>
+    <string name="pause">Pause</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
+    <string name="rewind_10">Rewind 10 seconds</string>
+    <string name="forward_10">Forward 10 seconds</string>
     <string name="session_expired">Your session has expired. Please log in again.</string>
     <string name="search">Search</string>
 

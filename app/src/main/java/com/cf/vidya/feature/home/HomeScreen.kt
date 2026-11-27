@@ -83,6 +83,7 @@ import com.cf.vidya.designsystem.theme.VidyaTheme
 import com.cf.vidya.feature.common.userMessage
 import com.cf.vidya.shared.core.AppError
 import com.cf.vidya.shared.domain.model.ContinueWatching
+import com.cf.vidya.shared.domain.model.SeriesPoster
 import com.cf.vidya.shared.domain.model.Video
 import com.cf.vidya.shared.presentation.home.HomeEvent
 import com.cf.vidya.shared.presentation.home.HomeState
@@ -124,11 +125,11 @@ private fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
         contentPadding = PaddingValues(top = VidyaSpacing.s, bottom = VidyaSpacing.bottomBarClearance),
         modifier = Modifier.fillMaxSize(),
     ) {
-        if (state.trending.isNotEmpty()) {
+        if (state.newSeries.isNotEmpty()) {
             item(key = "hero") {
                 HeroCarousel(
-                    videos = state.trending,
-                    onVideoClick = { onEvent(HomeEvent.VideoClicked(it)) },
+                    series = state.newSeries,
+                    onSeriesClick = { onEvent(HomeEvent.SeriesClicked(it)) },
                 )
             }
         }
@@ -152,9 +153,10 @@ private const val AutoSlideIntervalMs = 4_000L
 /** Slower and smoother than a fling, so the auto-slide feels calm rather than jumpy. */
 private val AutoSlideSpec = tween<Float>(durationMillis = 700, easing = FastOutSlowInEasing)
 
+/** New series as posters; tapping one opens its Series page. */
 @Composable
-private fun HeroCarousel(videos: List<Video>, onVideoClick: (String) -> Unit) {
-    val pagerState = rememberPagerState(pageCount = { videos.size })
+private fun HeroCarousel(series: List<SeriesPoster>, onSeriesClick: (String) -> Unit) {
+    val pagerState = rememberPagerState(pageCount = { series.size })
     val haptics = LocalHapticFeedback.current
     val tilt = rememberTiltState()
     val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
@@ -177,15 +179,15 @@ private fun HeroCarousel(videos: List<Video>, onVideoClick: (String) -> Unit) {
     // Moves on to the next card every few seconds, and back to the first after the last.
     // A swipe restarts the wait (this effect restarts when isDragged changes),
     // and it stops while the app is in the background.
-    LaunchedEffect(pagerState, isDragged, videos.size) {
-        if (isDragged || videos.size < 2 || !animationsEnabled) return@LaunchedEffect
+    LaunchedEffect(pagerState, isDragged, series.size) {
+        if (isDragged || series.size < 2 || !animationsEnabled) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 delay(AutoSlideIntervalMs)
                 isAutoSliding = true
                 try {
                     pagerState.animateScrollToPage(
-                        page = (pagerState.currentPage + 1) % videos.size,
+                        page = (pagerState.currentPage + 1) % series.size,
                         animationSpec = AutoSlideSpec,
                     )
                 } finally {
@@ -196,23 +198,23 @@ private fun HeroCarousel(videos: List<Video>, onVideoClick: (String) -> Unit) {
     }
 
     Box {
-        AmbientGlow(videos = videos, pagerState = pagerState, tilt = tilt, modifier = Modifier.matchParentSize())
+        AmbientGlow(series = series, pagerState = pagerState, tilt = tilt, modifier = Modifier.matchParentSize())
         Column {
             HorizontalPager(
                 state = pagerState,
                 contentPadding = PaddingValues(horizontal = 56.dp),
                 pageSpacing = VidyaSpacing.m,
-                key = { videos[it].id },
+                key = { series[it].id },
             ) { page ->
                 HeroCard(
-                    video = videos[page],
+                    series = series[page],
                     pagerState = pagerState,
                     page = page,
                     tilt = tilt,
-                    onClick = { onVideoClick(videos[page].id) },
+                    onClick = { onSeriesClick(series[page].id) },
                 )
             }
-            PagerDots(count = videos.size, current = pagerState.currentPage)
+            PagerDots(count = series.size, current = pagerState.currentPage)
             Spacer(Modifier.height(VidyaSpacing.s))
         }
     }
@@ -231,7 +233,7 @@ private val TiltGlowShift = 24.dp
 
 @Composable
 private fun HeroCard(
-    video: Video,
+    series: SeriesPoster,
     pagerState: PagerState,
     page: Int,
     tilt: TiltState,
@@ -301,8 +303,8 @@ private fun HeroCard(
         ) {
             val distance = pagerState.signedOffsetFor(page).absoluteValue.coerceIn(0f, 1f)
             PosterCard(
-                posterUrl = video.thumbnailUrl,
-                contentDescription = video.title,
+                posterUrl = series.posterUrl,
+                contentDescription = series.title,
                 viewCount = null, // not in the API yet
                 onClick = onClick,
                 interactionSource = interactionSource,
@@ -346,7 +348,7 @@ private fun HeroCard(
  */
 @Composable
 private fun AmbientGlow(
-    videos: List<Video>,
+    series: List<SeriesPoster>,
     pagerState: PagerState,
     tilt: TiltState,
     modifier: Modifier = Modifier,
@@ -365,14 +367,14 @@ private fun AmbientGlow(
                     scaleY = 1.15f
                 },
         ) {
-            videos.forEachIndexed { index, item ->
+            series.forEachIndexed { index, item ->
                 // Only the centred card and its neighbours can be visible; skip the rest.
                 if ((index - pagerState.currentPage).absoluteValue > 1) return@forEachIndexed
                 AsyncImage(
                     // A tiny 12×18 image stretched to fill the area looks blurry on every Android version,
                     // and costs almost nothing to load.
-                    model = remember(item.thumbnailUrl) {
-                        ImageRequest.Builder(context).data(item.thumbnailUrl).size(12, 18).build()
+                    model = remember(item.posterUrl) {
+                        ImageRequest.Builder(context).data(item.posterUrl).size(12, 18).build()
                     },
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
@@ -521,7 +523,7 @@ private fun HomeContentPreview() {
         HomeScreen(
             state = HomeState(
                 isLoading = false,
-                trending = previewVideos,
+                newSeries = previewVideos.map { SeriesPoster(it.id, it.title, it.thumbnailUrl) },
                 continueWatching = previewVideos.map { ContinueWatching(it, positionSeconds = 150) },
             ),
             onEvent = {},

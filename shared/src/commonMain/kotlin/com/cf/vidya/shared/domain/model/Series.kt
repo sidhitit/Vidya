@@ -9,6 +9,13 @@ data class Series(
     val isPremium: Boolean,
 )
 
+/** A series as a poster: Home's carousel. Tapping it opens the Series page. */
+data class SeriesPoster(
+    val id: String,
+    val title: String,
+    val posterUrl: String,
+)
+
 /** A video the user started and hasn't finished, with where they stopped. */
 data class ContinueWatching(
     val video: Video,
@@ -32,7 +39,7 @@ data class ContinueWatching(
 }
 
 data class HomeFeed(
-    /** Home carousel: GET /home → trending. */
-    val trending: List<Video>,
+    /** Home carousel: GET /home → new_series. */
+    val newSeries: List<SeriesPoster>,
     val continueWatching: List<ContinueWatching>,
 )

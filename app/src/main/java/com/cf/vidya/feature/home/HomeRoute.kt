@@ -4,8 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cf.vidya.shared.presentation.home.HomeEffect
+import com.cf.vidya.shared.presentation.home.HomeEvent
 import com.cf.vidya.shared.presentation.home.HomeViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -34,6 +37,9 @@ fun HomeRoute(
             }
         }
     }
+
+    // Back from the player (or another tab, or the background): refresh Continue Watching's progress.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onEvent(HomeEvent.ScreenResumed) }
 
     HomeScreen(state = state, onEvent = viewModel::onEvent)
 }

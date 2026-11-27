@@ -2,16 +2,19 @@ package com.cf.vidya.shared.presentation.home
 
 import com.cf.vidya.shared.core.AppError
 import com.cf.vidya.shared.domain.model.ContinueWatching
-import com.cf.vidya.shared.domain.model.Video
+import com.cf.vidya.shared.domain.model.SeriesPoster
 
 data class HomeState(
     val isLoading: Boolean = true,
     val error: AppError? = null,
-    val trending: List<Video> = emptyList(),
+    /** The carousel. */
+    val newSeries: List<SeriesPoster> = emptyList(),
     val continueWatching: List<ContinueWatching> = emptyList(),
 )
 
 sealed interface HomeEvent {
+    /** Home is in view again (back from the player, another tab or the background): refresh quietly. */
+    data object ScreenResumed : HomeEvent
     data object RetryClicked : HomeEvent
     data object SearchClicked : HomeEvent
     data object ProfileClicked : HomeEvent

@@ -8,6 +8,7 @@ import com.cf.vidya.shared.data.remote.home.HomeApi
 import com.cf.vidya.shared.data.remote.me.MeApi
 import com.cf.vidya.shared.domain.model.ContinueWatching
 import com.cf.vidya.shared.domain.model.HomeFeed
+import com.cf.vidya.shared.domain.model.SeriesPoster
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
@@ -17,7 +18,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class RemoteSeriesRepositoryTest {
@@ -33,23 +33,23 @@ class RemoteSeriesRepositoryTest {
     }
 
     @Test
-    fun mapsTrendingVideosFromHome() = runTest {
+    fun mapsNewSeriesAndContinueWatchingFromHome() = runTest {
         val result = repository(HOME_JSON).getHomeFeed()
 
         assertEquals(ApiConfig.BASE_URL + ApiConfig.API_PATH + "home", requestedUrl)
         val feed = assertIs<AppResult.Success<HomeFeed>>(result).data
-        assertEquals(listOf("3", "2"), feed.trending.map { it.id })
+        assertEquals(
+            listOf(
+                SeriesPoster("1", "Business Starter", "http://13.233.137.242:3001/media/covers/business-starter.jpg"),
+                SeriesPoster("4", "Excel", ApiConfig.MEDIA_BASE_URL + "covers/excel.jpg"), // only a path, no leading slash
+            ),
+            feed.newSeries,
+        )
 
-        val first = feed.trending[0]
-        assertEquals("Testing", first.title)
-        assertNull(first.durationSeconds) // null in real data: must not crash
-        assertEquals(false, first.isFree)
-        assertEquals(ApiConfig.MEDIA_BASE_URL + "g.png", first.thumbnailUrl) // no leading slash in the API
-
-        val second = feed.trending[1]
-        assertEquals(ApiConfig.MEDIA_BASE_URL + "thumbs/english.jpg", second.thumbnailUrl)
-        assertEquals(360, second.durationSeconds)
-        assertEquals("Seekho Academy", second.creatorName)
+        val video = feed.continueWatching.single().video
+        assertEquals(ApiConfig.MEDIA_BASE_URL + "thumbs/english.jpg", video.thumbnailUrl)
+        assertEquals(360, video.durationSeconds)
+        assertEquals("Seekho Academy", video.creatorName)
         val resume = feed.continueWatching.single() // the finished video is left out
         assertEquals("2", resume.video.id)
         assertEquals(120, resume.positionSeconds)
@@ -80,6 +80,7 @@ class RemoteSeriesRepositoryTest {
           "categories":[{"id":"1","name":"Business","slug":"business","icon_path":"/icons/business.png"}],
           "continue_watching":[
             {"id":"2","title":"Spoken English Day 1","duration_seconds":360,"is_free":false,"thumbnail_path":"/thumbs/english.jpg",
+             "creator":{"id":"1","name":"Seekho Academy"},
              "progress":{"position_seconds":120,"completed":false,"last_watched_at":"2026-11-26T08:38:56.162Z"}},
             {"id":"1","title":"Stock Market Basics","duration_seconds":420,"is_free":true,
              "progress":{"position_seconds":420,"completed":true,"last_watched_at":"2026-11-25T08:00:00.000Z"}}
@@ -92,7 +93,12 @@ class RemoteSeriesRepositoryTest {
             {"id":"2","title":"Spoken English Day 1","duration_seconds":360,"is_free":false,
              "thumbnail_path":"/thumbs/english.jpg","creator":{"id":"1","name":"Seekho Academy"}}
           ],
-          "new_series":[]
+          "new_series":[
+            {"id":"1","title":"Business Starter","slug":"business-starter","description":"Short business series.","language":"hi",
+             "cover_path":"/covers/business-starter.jpg","cover_url":"http://13.233.137.242:3001/media/covers/business-starter.jpg",
+             "status":"published","creator":{"id":"1","name":"Seekho Academy","slug":"seekho-academy"}},
+            {"id":"4","title":"Excel","cover_path":"covers/excel.jpg"}
+          ]
         }}"""
 
         // A real GET /me/history response shape.

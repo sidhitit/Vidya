@@ -32,8 +32,10 @@ import com.cf.vidya.feature.auth.OtpRoute
 import com.cf.vidya.feature.explore.ExploreRoute
 import com.cf.vidya.feature.home.HomeRoute
 import com.cf.vidya.feature.library.LibraryRoute
+import com.cf.vidya.feature.player.PlayerRoute
 import com.cf.vidya.feature.premium.PremiumRoute
 import com.cf.vidya.feature.profile.ProfileRoute
+import com.cf.vidya.feature.series.SeriesRoute
 import com.cf.vidya.feature.settings.ManageSubscriptionRoute
 import com.cf.vidya.feature.settings.SettingsRoute
 import com.cf.vidya.shared.core.session.SessionEvents
@@ -132,13 +134,18 @@ fun VidyaApp(navController: NavHostController = rememberNavController()) {
             }
             composable<SearchDestination> { PlaceholderScreen(stringResource(R.string.search)) }
             composable<SeriesDestination> { entry ->
-                val route = entry.toRoute<SeriesDestination>()
-                PlaceholderScreen("${stringResource(R.string.series)} ${route.seriesId}")
+                SeriesRoute(
+                    seriesId = entry.toRoute<SeriesDestination>().seriesId,
+                    onBack = { navController.popBackStack() },
+                    onOpenVideo = { navController.navigate(VideoDestination(it)) },
+                )
             }
-            // TODO: video detail → Play → GET /videos/:id/playback → player, once designs arrive
             composable<VideoDestination> { entry ->
-                val route = entry.toRoute<VideoDestination>()
-                PlaceholderScreen("${stringResource(R.string.video)} ${route.videoId}")
+                PlayerRoute(
+                    videoId = entry.toRoute<VideoDestination>().videoId,
+                    onBack = { navController.popBackStack() },
+                    onOpenPremium = { navController.navigateToTab(TopLevelDestination.PREMIUM) },
+                )
             }
         }
 

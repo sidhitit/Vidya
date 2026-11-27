@@ -4,7 +4,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class HomeDto(
-    val trending: List<VideoDto> = emptyList(),
+    /** The Home carousel. (The response also has "trending" videos, which the app doesn't show.) */
+    @SerialName("new_series") val newSeries: List<SeriesSummaryDto> = emptyList(),
     // Only filled for a logged-in user (needs a valid token).
     @SerialName("continue_watching") val continueWatching: List<VideoDto> = emptyList(),
 )
@@ -26,6 +27,15 @@ data class VideoDto(
 data class ProgressDto(
     @SerialName("position_seconds") val positionSeconds: Int,
     val completed: Boolean = false,
+)
+
+/** A series as Home lists it: enough for a poster that opens the Series page. */
+@Serializable
+data class SeriesSummaryDto(
+    val id: String,
+    val title: String,
+    @SerialName("cover_path") val coverPath: String? = null,
+    @SerialName("cover_url") val coverUrl: String? = null,
 )
 
 @Serializable

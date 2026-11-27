@@ -19,7 +19,7 @@ class RemoteSeriesRepository(
     override suspend fun getHomeFeed(): AppResult<HomeFeed> =
         homeApi.getHome().map { dto ->
             HomeFeed(
-                trending = dto.trending.map { it.toDomain() },
+                newSeries = dto.newSeries.map { it.toDomain() },
                 // Empty when the request had no valid token: the server then answers as for a guest.
                 continueWatching = dto.continueWatching.mapNotNull { it.toContinueWatching() },
             )

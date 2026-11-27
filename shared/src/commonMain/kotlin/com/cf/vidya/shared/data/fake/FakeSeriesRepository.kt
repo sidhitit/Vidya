@@ -4,6 +4,7 @@ import com.cf.vidya.shared.core.AppResult
 import com.cf.vidya.shared.domain.model.ContinueWatching
 import com.cf.vidya.shared.domain.model.HomeFeed
 import com.cf.vidya.shared.domain.model.Series
+import com.cf.vidya.shared.domain.model.SeriesPoster
 import com.cf.vidya.shared.domain.model.Video
 import com.cf.vidya.shared.domain.repository.SeriesRepository
 import kotlinx.coroutines.delay
@@ -14,7 +15,7 @@ class FakeSeriesRepository : SeriesRepository {
     override suspend fun getHomeFeed(): AppResult<HomeFeed> {
         delay(800) // so loading states are visible
         return AppResult.Success(
-            HomeFeed(trending = trending(), continueWatching = continueWatching()),
+            HomeFeed(newSeries = newSeries(), continueWatching = continueWatching()),
         )
     }
 
@@ -23,7 +24,7 @@ class FakeSeriesRepository : SeriesRepository {
         return AppResult.Success(continueWatching())
     }
 
-    private fun trending() = SampleData.series.take(5).map { it.toVideo() }
+    private fun newSeries() = SampleData.series.take(5).map { SeriesPoster(it.id, it.title, it.posterUrl) }
 
     private fun continueWatching() = SampleData.series.drop(2).mapIndexed { index, item ->
         ContinueWatching(item.toVideo(), positionSeconds = (index + 1) * 90)
