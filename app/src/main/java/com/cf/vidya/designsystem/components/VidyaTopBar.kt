@@ -80,7 +80,7 @@ fun VidyaTopBar(
 @Composable
 fun VidyaLogo(modifier: Modifier = Modifier) {
     Image(
-        painter = painterResource(R.drawable.vidya_app_icon),
+        painter = painterResource(R.drawable.vidya_logo),
         contentDescription = stringResource(R.string.app_name),
         contentScale = ContentScale.Fit,
         modifier = modifier.size(36.dp),

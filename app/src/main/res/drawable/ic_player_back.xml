@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From design/xd-assets (Adobe XD export). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:translateX="-14" android:translateY="-29">
+        <group android:translateX="27.558" android:translateY="47.402">
+            <group android:rotation="180">
+                <path
+                    android:pathData="M0,0,6.451,6.451,0,12.9"
+                    android:strokeColor="#E5E5E5"
+                    android:strokeWidth="2"
+                    android:strokeLineCap="round"
+                    android:strokeLineJoin="round" />
+            </group>
+        </group>
+    </group>
+</vector>

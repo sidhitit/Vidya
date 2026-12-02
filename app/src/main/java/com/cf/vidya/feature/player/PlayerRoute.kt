@@ -121,7 +121,8 @@ fun PlayerRoute(
     )
 }
 
-private const val SEEK_STEP_MS = 10_000L
+/** The XD's skip buttons say 30. */
+private const val SEEK_STEP_MS = 30_000L
 
 /** The video's length once the player knows it, else null. */
 private fun Player.knownDurationMs(): Long? = duration.takeIf { it != C.TIME_UNSET && it > 0 }

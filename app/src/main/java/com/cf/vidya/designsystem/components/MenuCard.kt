@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +66,7 @@ private fun MenuRow(item: MenuItem) {
             painter = painterResource(R.drawable.ic_chevron_right),
             contentDescription = null,
             tint = VidyaColors.TextPrimary,
+            modifier = Modifier.size(14.dp),
         )
     }
 }

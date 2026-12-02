@@ -30,9 +30,9 @@ enum class TopLevelDestination(
     @param:DrawableRes val selectedIcon: Int,
     val highlighted: Boolean = false,
 ) {
-    HOME(HomeDestination, R.string.tab_home, R.drawable.ic_home_outlined, R.drawable.ic_home_filled),
+    HOME(HomeDestination, R.string.tab_home, R.drawable.ic_home, R.drawable.ic_home),
     EXPLORE(ExploreDestination, R.string.tab_explore, R.drawable.ic_explore, R.drawable.ic_explore),
-    LIBRARY(LibraryDestination, R.string.tab_library, R.drawable.ic_bookmark_outlined, R.drawable.ic_bookmark_filled),
+    LIBRARY(LibraryDestination, R.string.tab_library, R.drawable.ic_bookmark_outlined, R.drawable.ic_bookmark_outlined),
     PREMIUM(PremiumDestination, R.string.tab_premium, R.drawable.ic_crown, R.drawable.ic_crown, highlighted = true),
     ;
 

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="40" viewBox="0 0 40 40">
+  <defs>
+    <linearGradient id="linear-gradient" x1="0.806" y1="0.187" x2="0.439" y2="0.74" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#ffefbe"/>
+      <stop offset="1" stop-color="#f2c743"/>
+    </linearGradient>
+    <clipPath id="clip-path">
+      <rect id="Rectangle_502" data-name="Rectangle 502" width="15" height="15" transform="translate(-0.37 -0.37)" fill="#fff"/>
+    </clipPath>
+  </defs>
+  <g id="Group_5395" data-name="Group 5395" transform="translate(-175 -761)">
+    <rect id="Rectangle_3360" data-name="Rectangle 3360" width="40" height="40" rx="20" transform="translate(175 761)" fill="url(#linear-gradient)"/>
+    <g id="play" transform="translate(188.369 774.371)">
+      <g id="Group_1391" data-name="Group 1391" transform="translate(0 0)" clip-path="url(#clip-path)">
+        <g id="Group_1390" data-name="Group 1390">
+          <g id="Group_1389" data-name="Group 1389" transform="translate(0 0)" clip-path="url(#clip-path)">
+            <g id="Group_1388" data-name="Group 1388" opacity="0">
+              <g id="Group_1387" data-name="Group 1387">
+                <g id="Group_1386" data-name="Group 1386" clip-path="url(#clip-path)">
+                  <rect id="Rectangle_499" data-name="Rectangle 499" width="15" height="15" transform="translate(-0.37 -0.37)" fill="#fff"/>
+                </g>
+              </g>
+            </g>
+            <path id="Path_249" data-name="Path 249" d="M73.559,6.12,65.365.484a1.807,1.807,0,0,0-.987-.355c-.658,0-1.095.552-1.095,1.44V13.42a1.76,1.76,0,0,0,.313,1.049.989.989,0,0,0,.808.391,1.769,1.769,0,0,0,.973-.354L73.564,8.87a1.686,1.686,0,0,0,.815-1.375,1.691,1.691,0,0,0-.82-1.375" transform="translate(-61.444 -0.39)" fill="#fff"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

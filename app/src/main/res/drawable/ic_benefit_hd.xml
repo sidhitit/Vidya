@@ -1,10 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- From design/xd-assets (Adobe XD export). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M19,3H5c-1.11,0 -2,0.9 -2,2v14c0,1.1 0.89,2 2,2h14c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2zM11,15H9.5v-2h-2v2H6V9h1.5v2.5h2V9H11v6zM13,9h4c0.55,0 1,0.45 1,1v4c0,0.55 -0.45,1 -1,1h-4V9zM14.5,13.5h2v-3h-2v3z" />
+    android:width="25dp"
+    android:height="21.512dp"
+    android:viewportWidth="25"
+    android:viewportHeight="21.512">
+    <group android:translateX="-1.25" android:translateY="-2.75">
+        <path
+            android:pathData="M26.25,18.738V4.785A2.035,2.035,0,0,0,24.215,2.75H3.285A2.035,2.035,0,0,0,1.25,4.785V18.738a2.035,2.035,0,0,0,2.035,2.035h20.93a2.035,2.035,0,0,0,2.035-2.035M24.506,4.785V18.738a.291.291,0,0,1-.291.291H3.285a.291.291,0,0,1-.291-.291V4.785a.291.291,0,0,1,.291-.291h20.93a.291.291,0,0,1,.291.291M19.564,22.517H7.936a.872.872,0,1,0,0,1.744H19.564a.872.872,0,0,0,0-1.744"
+            android:fillColor="#FFCA2B"
+            android:fillType="evenOdd" />
+        <group android:translateX="0.74" android:translateY="0.664">
+            <path
+                android:pathData="M5.75,7.619v6.949a.869.869,0,1,0,1.737,0V7.619a.869.869,0,0,0-1.737,0m4.633,0v6.949a.869.869,0,1,0,1.737,0V7.619a.869.869,0,0,0-1.737,0"
+                android:fillColor="#FFCA2B"
+                android:fillType="evenOdd" />
+        </group>
+        <group android:translateX="0.712" android:translateY="0.664">
+            <path
+                android:pathData="M11.289,10.225H6.625a.869.869,0,1,0,0,1.737h4.664a.869.869,0,1,0,0-1.737m9.037,2.027V9.935A3.2,3.2,0,0,0,17.119,6.75H14.787a.872.872,0,0,0-.875.869v6.949a.872.872,0,0,0,.875.869h2.332a3.2,3.2,0,0,0,3.207-3.185M18.577,9.935v2.316A1.453,1.453,0,0,1,17.119,13.7H15.662V8.487h1.458a1.453,1.453,0,0,1,1.458,1.448"
+                android:fillColor="#FFCA2B"
+                android:fillType="evenOdd" />
+        </group>
+    </group>
 </vector>

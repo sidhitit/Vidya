@@ -1,5 +1,6 @@
 package com.cf.vidya.feature.series
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,13 +21,11 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,6 +50,7 @@ import com.cf.vidya.designsystem.theme.VidyaColors
 import com.cf.vidya.designsystem.theme.VidyaSpacing
 import com.cf.vidya.designsystem.theme.VidyaTheme
 import com.cf.vidya.feature.common.userMessage
+import com.cf.vidya.feature.player.CircleIconButton
 import com.cf.vidya.shared.core.AppError
 import com.cf.vidya.shared.domain.model.Episode
 import com.cf.vidya.shared.domain.model.SeriesDetail
@@ -177,7 +177,7 @@ private fun PlayButton(text: String, onClick: () -> Unit, modifier: Modifier = M
         colors = ButtonDefaults.buttonColors(containerColor = VidyaColors.Gold, contentColor = VidyaColors.OnGold),
         modifier = modifier.height(44.dp),
     ) {
-        Icon(painterResource(R.drawable.ic_play), contentDescription = null, modifier = Modifier.size(24.dp))
+        Icon(painterResource(R.drawable.ic_play), contentDescription = null, modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(VidyaSpacing.xs))
         Text(text = text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
     }
@@ -209,17 +209,8 @@ private fun EpisodeRow(episode: Episode, total: Int, onClick: () -> Unit) {
             }
         }
         Spacer(Modifier.width(VidyaSpacing.m))
-        // The whole row is the button; this circle only shows that it plays.
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(32.dp)
-                .clip(CircleShape)
-                .background(VidyaColors.Scrim)
-                .border(1.dp, VidyaColors.CardOutline, CircleShape),
-        ) {
-            Icon(painterResource(R.drawable.ic_play), contentDescription = null, tint = VidyaColors.TextPrimary, modifier = Modifier.size(18.dp))
-        }
+        // The whole row is the button; this circle only shows that it plays (XD asset, drawn as is).
+        Image(painterResource(R.drawable.ic_play_circle), contentDescription = null, modifier = Modifier.size(30.dp))
     }
 }
 
@@ -266,20 +257,7 @@ private fun formatLength(seconds: Int): String {
 
 @Composable
 private fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    IconButton(
-        onClick = onClick,
-        modifier = modifier
-            .size(36.dp)
-            .clip(CircleShape)
-            .background(VidyaColors.Scrim),
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_arrow_back),
-            contentDescription = stringResource(R.string.back),
-            tint = VidyaColors.TextPrimary,
-            modifier = Modifier.size(20.dp),
-        )
-    }
+    CircleIconButton(R.drawable.ic_player_back, stringResource(R.string.back), onClick, modifier)
 }
 
 private val previewSeries = SeriesDetail(

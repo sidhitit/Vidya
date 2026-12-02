@@ -343,6 +343,7 @@ private fun ManageSubscriptionRow(onClick: () -> Unit, modifier: Modifier = Modi
             painter = painterResource(R.drawable.ic_chevron_right),
             contentDescription = null,
             tint = VidyaColors.TextTertiary,
+            modifier = Modifier.size(14.dp),
         )
     }
 }

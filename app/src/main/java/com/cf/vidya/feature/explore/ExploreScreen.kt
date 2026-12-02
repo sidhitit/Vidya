@@ -182,7 +182,7 @@ private fun ExplorePage(
                 tint = Color.White.copy(alpha = 0.85f),
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .size(72.dp),
+                    .size(40.dp),
             )
         }
         // Darkens the bottom so the white text stays readable on any video.

@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- From design/xd-assets (Adobe XD export). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M3,9v6h4l5,5V4L7,9H3zM16.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v8.05c1.48,-0.73 2.5,-2.25 2.5,-4.02zM14,3.23v2.06c2.89,0.86 5,3.54 5,6.71s-2.11,5.85 -5,6.71v2.06c4.01,-0.91 7,-4.49 7,-8.77s-2.99,-7.86 -7,-8.77z" />
+    <group android:translateX="-350" android:translateY="-26">
+        <group android:translateX="353.54" android:translateY="29.26">
+            <path
+                android:pathData="M7.948,3a.829.829,0,0,1,.511.766v9.946a.829.829,0,0,1-1.415.586L3.972,11.226H1.829A.829.829,0,0,1,1,10.4V7.082a.829.829,0,0,1,.829-.829H3.972L7.045,3.181a.829.829,0,0,1,.9-.18m4.371-.122a.829.829,0,0,1,1.172,0,8.288,8.288,0,0,1,0,11.721.829.829,0,1,1-1.172-1.172,6.631,6.631,0,0,0,0-9.377.829.829,0,0,1,0-1.172M9.975,5.223a.829.829,0,0,1,1.173,0,4.974,4.974,0,0,1,0,7.034.829.829,0,1,1-1.173-1.173,3.314,3.314,0,0,0,0-4.688.829.829,0,0,1,0-1.173"
+                android:fillColor="#FFFFFF"
+                android:fillType="evenOdd" />
+        </group>
+    </group>
 </vector>

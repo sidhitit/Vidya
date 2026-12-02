@@ -99,7 +99,7 @@ fun PlayerScreen(
         }
         // Not playing (loading, error, locked): keep a way back.
         Box(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(VidyaSpacing.l)) {
-            CircleIconButton(R.drawable.ic_arrow_back, stringResource(R.string.back), onBack)
+            CircleIconButton(R.drawable.ic_player_back, stringResource(R.string.back), onBack)
         }
     }
 }

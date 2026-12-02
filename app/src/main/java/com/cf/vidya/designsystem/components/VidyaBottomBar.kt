@@ -176,7 +176,7 @@ private fun BottomBarTab(item: BottomBarItem, selected: Boolean, onClick: () -> 
             contentDescription = null,
             tint = color,
             modifier = Modifier
-                .size(22.dp)
+                .size(20.dp) // XD tab icons are 20 × 20
                 .graphicsLayer {
                     scaleX = iconScale
                     scaleY = iconScale
@@ -192,9 +192,9 @@ private fun VidyaBottomBarPreview() {
     VidyaTheme {
         VidyaBottomBar(
             items = listOf(
-                BottomBarItem("Home", R.drawable.ic_home_outlined, R.drawable.ic_home_filled),
+                BottomBarItem("Home", R.drawable.ic_home, R.drawable.ic_home),
                 BottomBarItem("Explore", R.drawable.ic_explore, R.drawable.ic_explore),
-                BottomBarItem("Library", R.drawable.ic_bookmark_outlined, R.drawable.ic_bookmark_filled),
+                BottomBarItem("Library", R.drawable.ic_bookmark_outlined, R.drawable.ic_bookmark_outlined),
                 BottomBarItem("Premium", R.drawable.ic_crown, R.drawable.ic_crown, highlighted = true),
             ),
             selectedIndex = 0,

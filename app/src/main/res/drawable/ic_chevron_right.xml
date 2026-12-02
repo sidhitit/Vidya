@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- From design/xd-assets (Adobe XD export). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M10,6L8.59,7.41 13.17,12l-4.58,4.59L10,18l6,-6z" />
+    android:width="8.262dp"
+    android:height="15.024dp"
+    android:viewportWidth="8.262"
+    android:viewportHeight="15.024">
+    <group android:translateX="1.061" android:translateY="1.061">
+        <path
+            android:pathData="M0,12.9,6.451,6.451,0,0"
+            android:strokeColor="#F8F8F8"
+            android:strokeWidth="1.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
 </vector>

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -35,17 +36,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.C
@@ -164,14 +166,16 @@ fun BoxScope.PlayerControls(
             .align(Alignment.TopCenter)
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(VidyaSpacing.l),
+            // The buttons' touch area is wider than the 24 dp circle; this puts the circle 14 dp in, as in the XD.
+            .padding(horizontal = 6.dp, vertical = VidyaSpacing.s),
     ) {
-        CircleIconButton(R.drawable.ic_arrow_back, stringResource(R.string.back), onBack)
-        CircleIconButton(
-            icon = if (playback.isMuted) R.drawable.ic_volume_off else R.drawable.ic_volume_up,
-            description = stringResource(if (playback.isMuted) R.string.unmute else R.string.mute),
-            onClick = { onAction(PlayerAction.ToggleMute) },
-        )
+        CircleIconButton(R.drawable.ic_player_back, stringResource(R.string.back), onBack)
+        if (playback.isMuted) {
+            // The XD has no muted icon: a standard one, scaled to sit inside the circle.
+            CircleIconButton(R.drawable.ic_volume_off, stringResource(R.string.unmute), { onAction(PlayerAction.ToggleMute) }, iconSize = 16.dp)
+        } else {
+            CircleIconButton(R.drawable.ic_volume_up, stringResource(R.string.mute), { onAction(PlayerAction.ToggleMute) })
+        }
     }
 
     Column(
@@ -196,7 +200,7 @@ fun BoxScope.PlayerControls(
         SeekRow(playback, onSeek = { onAction(PlayerAction.SeekTo(it)) }, onDraggingChange = onDraggingChange)
         Spacer(Modifier.height(VidyaSpacing.l))
         Row(
-            horizontalArrangement = Arrangement.spacedBy(VidyaSpacing.xxl, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -290,68 +294,84 @@ internal fun formatTime(ms: Long): String {
     else "${minutes.twoDigits()}:${seconds.twoDigits()}"
 }
 
+/** The XD's gold play button: a 40 dp circle with a light-to-deep gold gradient and a white glyph. */
 @Composable
 private fun PlayPauseButton(showPlay: Boolean, onClick: () -> Unit) {
-    IconButton(
-        onClick = onClick,
-        modifier = Modifier
-            .size(56.dp)
-            .clip(CircleShape)
-            .background(VidyaColors.Gold),
-    ) {
-        Icon(
-            painter = painterResource(if (showPlay) R.drawable.ic_play else R.drawable.ic_pause),
-            contentDescription = stringResource(if (showPlay) R.string.play else R.string.pause),
-            tint = VidyaColors.OnGold,
-            modifier = Modifier.size(28.dp),
-        )
-    }
-}
-
-/** Circular arrow with "10" inside; the arrow is mirrored for forward. */
-@Composable
-private fun SeekButton(forward: Boolean, onClick: () -> Unit) {
-    IconButton(
-        onClick = onClick,
-        modifier = Modifier
-            .size(40.dp)
-            .clip(CircleShape)
-            .background(VidyaColors.Scrim),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
+    IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .drawBehind { drawRect(playButtonGradient(size)) },
+        ) {
             Icon(
-                painter = painterResource(R.drawable.ic_replay),
-                contentDescription = stringResource(if (forward) R.string.forward_10 else R.string.rewind_10),
-                tint = VidyaColors.TextPrimary,
-                modifier = Modifier
-                    .size(28.dp)
-                    .graphicsLayer { if (forward) scaleX = -1f },
-            )
-            Text(
-                text = "10",
-                color = VidyaColors.TextPrimary,
-                fontSize = 8.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 3.dp),
+                painter = painterResource(if (showPlay) R.drawable.ic_play else R.drawable.ic_pause),
+                contentDescription = stringResource(if (showPlay) R.string.play else R.string.pause),
+                tint = Color.White,
+                // The triangle sits a little right of centre, so it looks centred (as in the XD).
+                modifier = if (showPlay) Modifier.size(15.dp).offset(x = 1.dp) else Modifier.size(20.dp),
             )
         }
     }
 }
 
+/** Light gold at the top right to deeper gold towards the bottom left; the points are the XD's, as fractions of the size. */
+private fun playButtonGradient(size: Size) = Brush.linearGradient(
+    colors = listOf(Color(0xFFFFEFBE), Color(0xFFF2C743)),
+    start = Offset(size.width * 0.806f, size.height * 0.187f),
+    end = Offset(size.width * 0.439f, size.height * 0.74f),
+)
+
+/** The XD's 28 dp skip button: a circular arrow with "30" inside. */
 @Composable
-internal fun CircleIconButton(icon: Int, description: String, onClick: () -> Unit) {
-    IconButton(
-        onClick = onClick,
-        modifier = Modifier
-            .size(36.dp)
-            .clip(CircleShape)
-            .background(VidyaColors.Scrim),
-    ) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = description,
-            tint = VidyaColors.TextPrimary,
-            modifier = Modifier.size(20.dp),
-        )
+private fun SeekButton(forward: Boolean, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(44.dp)) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(28.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.25f)),
+        ) {
+            Icon(
+                painter = painterResource(if (forward) R.drawable.ic_forward else R.drawable.ic_rewind),
+                contentDescription = stringResource(if (forward) R.string.forward_30 else R.string.rewind_30),
+                tint = Color.White,
+                modifier = Modifier.size(28.dp),
+            )
+            Text(text = "30", color = Color.White, fontSize = 7.sp, modifier = Modifier.offset(y = 0.5.dp))
+        }
+    }
+}
+
+/**
+ * The XD's small round button: a 24 dp circle, 50% black, with the icon inside.
+ * XD icons already include their spacing, so they're drawn at the circle's size; pass a smaller
+ * [iconSize] for a standard icon. The touch area is 40 dp, larger than the circle.
+ */
+@Composable
+internal fun CircleIconButton(
+    icon: Int,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    iconSize: Dp = 24.dp,
+) {
+    IconButton(onClick = onClick, modifier = modifier.size(40.dp)) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(24.dp)
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = 0.5f)),
+        ) {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = description,
+                tint = VidyaColors.TextPrimary,
+                modifier = Modifier.size(iconSize),
+            )
+        }
     }
 }

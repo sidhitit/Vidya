@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From design/xd-assets (Adobe XD export). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="30dp"
+    android:height="30dp"
+    android:viewportWidth="30"
+    android:viewportHeight="30">
+    <group android:translateX="-331.993" android:translateY="-507.993">
+        <group android:translateX="331.993" android:translateY="507.993">
+            <path
+                android:pathData="M15,0h0a15,15 0,0 1,15,15v0a15,15 0,0 1,-15,15h0a15,15 0,0 1,-15,-15v0a15,15 0,0 1,15,-15z"
+                android:fillColor="#40FFFFFF" />
+            <path
+                android:pathData="M15,0.5h0a14.5,14.5 0,0 1,14.5,14.5v0a14.5,14.5 0,0 1,-14.5,14.5h0a14.5,14.5 0,0 1,-14.5,-14.5v0a14.5,14.5 0,0 1,14.5,-14.5z"
+                android:strokeColor="#FFFFFF"
+                android:strokeWidth="1" />
+        </group>
+        <group android:translateX="341.701" android:translateY="517.702">
+            <group android:translateX="0" android:translateY="0">
+                <group android:translateX="0" android:translateY="0">
+                    <group android:translateX="-61.604" android:translateY="-0.034">
+                        <path
+                            android:pathData="M71.033,4.647,64.853.4a1.362,1.362,0,0,0-.744-.267c-.5,0-.825.416-.825,1.086v8.937a1.327,1.327,0,0,0,.236.791.746.746,0,0,0,.609.3,1.334,1.334,0,0,0,.733-.267l6.174-4.25a1.272,1.272,0,0,0,.614-1.037,1.275,1.275,0,0,0-.618-1.037"
+                            android:fillColor="#FFFFFF" />
+                    </group>
+                </group>
+            </group>
+        </group>
+    </group>
+</vector>
