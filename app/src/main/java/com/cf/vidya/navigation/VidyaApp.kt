@@ -134,17 +134,26 @@ fun VidyaApp(navController: NavHostController = rememberNavController()) {
             }
             composable<SearchDestination> { PlaceholderScreen(stringResource(R.string.search)) }
             composable<SeriesDestination> { entry ->
+                val seriesId = entry.toRoute<SeriesDestination>().seriesId
                 SeriesRoute(
-                    seriesId = entry.toRoute<SeriesDestination>().seriesId,
+                    seriesId = seriesId,
                     onBack = { navController.popBackStack() },
-                    onOpenVideo = { navController.navigate(VideoDestination(it)) },
+                    onOpenVideo = { navController.navigate(VideoDestination(it, seriesId)) },
                 )
             }
             composable<VideoDestination> { entry ->
+                val route = entry.toRoute<VideoDestination>()
                 PlayerRoute(
-                    videoId = entry.toRoute<VideoDestination>().videoId,
+                    videoId = route.videoId,
+                    seriesId = route.seriesId,
                     onBack = { navController.popBackStack() },
                     onOpenPremium = { navController.navigateToTab(TopLevelDestination.PREMIUM) },
+                    onPlayEpisode = { nextVideoId ->
+                        navController.navigate(VideoDestination(nextVideoId, route.seriesId)) {
+                            // Replace this episode, so Back goes to the Series page, not the previous episode.
+                            popUpTo<VideoDestination> { inclusive = true }
+                        }
+                    },
                 )
             }
         }

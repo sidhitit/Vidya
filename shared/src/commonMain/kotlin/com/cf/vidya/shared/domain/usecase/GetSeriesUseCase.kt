@@ -1,6 +1,7 @@
 package com.cf.vidya.shared.domain.usecase
 
 import com.cf.vidya.shared.core.AppResult
+import com.cf.vidya.shared.domain.model.Episode
 import com.cf.vidya.shared.domain.model.SeriesDetail
 import com.cf.vidya.shared.domain.repository.SeriesDetailRepository
 import kotlinx.coroutines.async
@@ -19,4 +20,9 @@ class GetSeriesUseCase(private val repository: SeriesDetailRepository) {
             }
         }
     }
+}
+
+/** Just the episodes, in order: the player uses them to find what plays next. */
+class GetSeriesEpisodesUseCase(private val repository: SeriesDetailRepository) {
+    suspend operator fun invoke(seriesId: String): AppResult<List<Episode>> = repository.getEpisodes(seriesId)
 }

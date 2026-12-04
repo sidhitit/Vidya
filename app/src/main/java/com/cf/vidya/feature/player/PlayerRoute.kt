@@ -32,13 +32,16 @@ import org.koin.core.parameter.parametersOf
 @Composable
 fun PlayerRoute(
     videoId: String,
+    seriesId: String?,
     onBack: () -> Unit,
     onOpenPremium: () -> Unit,
-    viewModel: PlayerViewModel = koinViewModel { parametersOf(videoId) },
+    onPlayEpisode: (videoId: String) -> Unit,
+    viewModel: PlayerViewModel = koinViewModel { parametersOf(videoId, seriesId) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val back by rememberUpdatedState(onBack)
     val openPremium by rememberUpdatedState(onOpenPremium)
+    val playEpisode by rememberUpdatedState(onPlayEpisode)
     val onEvent by rememberUpdatedState(viewModel::onEvent)
 
     LaunchedEffect(viewModel) {
@@ -46,6 +49,7 @@ fun PlayerRoute(
             when (effect) {
                 PlayerEffect.GoBack -> back()
                 PlayerEffect.OpenPremium -> openPremium()
+                is PlayerEffect.PlayEpisode -> playEpisode(effect.videoId)
             }
         }
     }
@@ -110,7 +114,11 @@ fun PlayerRoute(
     }
 
     // App sent to the background (Home button, phone call): pause, which also saves progress.
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { player.pause() }
+    // It also stops the Up next countdown, so the next episode doesn't start playing in the background.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        player.pause()
+        onEvent(PlayerEvent.ScreenStopped)
+    }
 
     PlayerScreen(
         state = state,

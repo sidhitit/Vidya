@@ -20,7 +20,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object ManageSubscriptionDestination
 @Serializable data object SearchDestination
 @Serializable data class SeriesDestination(val seriesId: String)
-@Serializable data class VideoDestination(val videoId: String)
+/** [seriesId] is set when opened from a series, so the next episode can play when this one ends. */
+@Serializable data class VideoDestination(val videoId: String, val seriesId: String? = null)
 
 /** The four bottom-bar tabs. */
 enum class TopLevelDestination(

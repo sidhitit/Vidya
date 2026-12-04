@@ -1,6 +1,7 @@
 package com.cf.vidya.shared.presentation.player
 
 import com.cf.vidya.shared.core.AppError
+import com.cf.vidya.shared.domain.model.Episode
 import com.cf.vidya.shared.domain.model.Video
 
 data class PlayerState(
@@ -15,7 +16,16 @@ data class PlayerState(
     val stream: StreamSource? = null,
     /** The stream itself wouldn't play, even with a fresh link. */
     val streamFailed: Boolean = false,
+    /** The episode ended and the next one in the series is about to play. Null otherwise. */
+    val upNext: UpNext? = null,
 )
+
+/**
+ * The "Up next" card shown when an episode ends.
+ * @param secondsLeft counts down to 0, then the next episode opens; null when the countdown
+ *   was stopped (the app went to the background) and the user has to tap Play.
+ */
+data class UpNext(val episode: Episode, val secondsLeft: Int?)
 
 /** An HLS link plus where to start in it. [attempt] changes on every reload, even if the URL is the same. */
 data class StreamSource(val url: String, val startPositionMs: Long, val attempt: Int = 0)
@@ -39,6 +49,15 @@ sealed interface PlayerEvent {
     /** Played to the end. */
     data class Ended(val durationMs: Long?) : PlayerEvent
 
+    /** "Play" on the Up next card: skip the rest of the countdown. */
+    data object UpNextPlayClicked : PlayerEvent
+
+    /** "Cancel" on the Up next card: stay on this episode. */
+    data object UpNextCancelled : PlayerEvent
+
+    /** The app went to the background (Home button, phone call). */
+    data object ScreenStopped : PlayerEvent
+
     /** ExoPlayer reported an error, e.g. the signed link expired (403) or the network dropped. */
     data class StreamError(val positionMs: Long) : PlayerEvent
 }
@@ -46,4 +65,7 @@ sealed interface PlayerEvent {
 sealed interface PlayerEffect {
     data object GoBack : PlayerEffect
     data object OpenPremium : PlayerEffect
+
+    /** Replace this player with the next episode's (same series, so Back still returns to the Series page). */
+    data class PlayEpisode(val videoId: String) : PlayerEffect
 }

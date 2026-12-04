@@ -2,6 +2,9 @@ package com.cf.vidya.feature.player
 
 import android.view.LayoutInflater
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -12,15 +15,19 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,11 +37,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -49,10 +58,12 @@ import com.cf.vidya.designsystem.theme.VidyaSpacing
 import com.cf.vidya.designsystem.theme.VidyaTheme
 import com.cf.vidya.feature.common.userMessage
 import com.cf.vidya.shared.core.AppError
+import com.cf.vidya.shared.domain.model.Episode
 import com.cf.vidya.shared.domain.model.Video
 import com.cf.vidya.shared.presentation.player.PlayerEvent
 import com.cf.vidya.shared.presentation.player.PlayerState
 import com.cf.vidya.shared.presentation.player.StreamSource
+import com.cf.vidya.shared.presentation.player.UpNext
 import kotlinx.coroutines.delay
 
 /**
@@ -94,6 +105,13 @@ fun PlayerScreen(
                     onBack = onBack,
                     onAction = onPlayerAction,
                 )
+                state.upNext?.let { upNext ->
+                    UpNextCard(
+                        upNext = upNext,
+                        onPlay = { onEvent(PlayerEvent.UpNextPlayClicked) },
+                        onCancel = { onEvent(PlayerEvent.UpNextCancelled) },
+                    )
+                }
                 return@Box
             }
         }
@@ -156,6 +174,93 @@ private fun VideoSurface(player: Player) {
         modifier = Modifier.fillMaxSize(),
     )
 }
+
+/**
+ * Shown when an episode ends: the next episode's number and title, and a gold Play button
+ * with a ring that empties over the countdown. Cancel keeps the user on this episode.
+ */
+@Composable
+private fun UpNextCard(upNext: UpNext, onPlay: () -> Unit, onCancel: () -> Unit) {
+    // The ring starts full and drains smoothly, one fifth per second.
+    val ring = remember { Animatable(1f) }
+    val secondsLeft = upNext.secondsLeft
+    LaunchedEffect(secondsLeft) {
+        if (secondsLeft == null) {
+            ring.snapTo(1f) // countdown stopped: a full ring, waiting for a tap
+        } else {
+            ring.snapTo(secondsLeft / UP_NEXT_RING_SECONDS)
+            ring.animateTo((secondsLeft - 1) / UP_NEXT_RING_SECONDS, tween(1_000, easing = LinearEasing))
+        }
+    }
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .width(260.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.Black.copy(alpha = 0.75f))
+            .padding(horizontal = VidyaSpacing.l, vertical = VidyaSpacing.l),
+    ) {
+        Text(
+            text = stringResource(R.string.up_next),
+            style = MaterialTheme.typography.labelMedium,
+            color = VidyaColors.TextSecondary,
+        )
+        Spacer(Modifier.height(VidyaSpacing.xs))
+        Text(
+            text = stringResource(R.string.up_next_episode, upNext.episode.number),
+            style = MaterialTheme.typography.labelLarge,
+            color = VidyaColors.Gold,
+        )
+        Text(
+            text = upNext.episode.video.title,
+            style = MaterialTheme.typography.titleMedium,
+            color = VidyaColors.TextPrimary,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(VidyaSpacing.m))
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(68.dp)) {
+            CircularProgressIndicator(
+                progress = { ring.value },
+                color = VidyaColors.Gold,
+                trackColor = Color.White.copy(alpha = 0.2f),
+                strokeWidth = 3.dp,
+                gapSize = 0.dp,
+                modifier = Modifier.fillMaxSize(),
+            )
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(54.dp)
+                    .clip(CircleShape)
+                    .background(VidyaColors.Gold)
+                    .clickable(onClick = onPlay),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_play),
+                    contentDescription = stringResource(R.string.play_next_episode),
+                    tint = VidyaColors.OnGold,
+                    modifier = Modifier.size(18.dp).offset(x = 2.dp),
+                )
+            }
+        }
+        if (secondsLeft != null) {
+            Spacer(Modifier.height(VidyaSpacing.s))
+            Text(
+                text = stringResource(R.string.up_next_countdown, secondsLeft),
+                style = MaterialTheme.typography.bodySmall,
+                color = VidyaColors.TextSecondary,
+            )
+        }
+        TextButton(onClick = onCancel) {
+            Text(stringResource(R.string.cancel), color = VidyaColors.TextPrimary)
+        }
+    }
+}
+
+private const val UP_NEXT_RING_SECONDS = 5f
 
 /** The user may not watch this video: its thumbnail, dimmed, with a way to Premium. */
 @Composable
@@ -239,6 +344,25 @@ private fun PlayerPlayingPreview() {
             ),
             player = null,
             playback = previewPlayback,
+            onEvent = {},
+            onPlayerAction = {},
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 780)
+@Composable
+private fun PlayerUpNextPreview() {
+    VidyaTheme {
+        PlayerScreen(
+            state = PlayerState(
+                isLoading = false,
+                video = previewVideo,
+                stream = StreamSource("https://example.com/master.m3u8", 0),
+                upNext = UpNext(Episode(2, previewVideo.copy(id = "12", title = "Spoken English Day 2")), secondsLeft = 3),
+            ),
+            player = null,
+            playback = previewPlayback.copy(positionMs = 1_110_000),
             onEvent = {},
             onPlayerAction = {},
         )

@@ -84,6 +84,10 @@
 
     <!-- Player -->
     <string name="player_locked">Get Premium to watch this video</string>
+    <string name="up_next">Up next</string>
+    <string name="up_next_episode">Episode %1$d</string>
+    <string name="up_next_countdown">Playing in %1$ds</string>
+    <string name="play_next_episode">Play next episode</string>
     <string name="player_stream_error">This video couldn\'t be played.</string>
     <string name="pause">Pause</string>
     <string name="mute">Mute</string>

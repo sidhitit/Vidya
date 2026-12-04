@@ -31,6 +31,7 @@ import com.cf.vidya.shared.domain.usecase.GetHomeFeedUseCase
 import com.cf.vidya.shared.domain.usecase.GetPlaybackUseCase
 import com.cf.vidya.shared.domain.usecase.GetProfileOverviewUseCase
 import com.cf.vidya.shared.domain.usecase.GetSavedSeriesUseCase
+import com.cf.vidya.shared.domain.usecase.GetSeriesEpisodesUseCase
 import com.cf.vidya.shared.domain.usecase.GetSeriesUseCase
 import com.cf.vidya.shared.domain.usecase.GetTrialOfferUseCase
 import com.cf.vidya.shared.domain.usecase.IsLoggedInUseCase
@@ -116,6 +117,7 @@ val domainModule = module {
     factoryOf(::LogoutUseCase)
     factoryOf(::OpenVideoUseCase)
     factoryOf(::GetPlaybackUseCase)
+    factoryOf(::GetSeriesEpisodesUseCase)
     factoryOf(::SaveWatchProgressUseCase)
     factoryOf(::GetSeriesUseCase)
 }
@@ -132,10 +134,12 @@ val presentationModule = module {
     viewModel { params -> OtpViewModel(mobile = params.get(), sendOtp = get(), verifyOtp = get()) }
     // The series id comes from the screen: koinViewModel { parametersOf(seriesId) }
     viewModel { params -> SeriesViewModel(seriesId = params.get(), getSeries = get()) }
-    // The video id comes from the screen: koinViewModel { parametersOf(videoId) }
+    // From the screen: koinViewModel { parametersOf(videoId, seriesId) }; seriesId may be null.
     viewModel { params ->
         PlayerViewModel(
-            videoId = params.get(),
+            videoId = params[0],
+            seriesId = params[1],
+            getEpisodes = get(),
             openVideo = get(),
             getPlayback = get(),
             saveProgress = get(),

@@ -4,20 +4,29 @@ import androidx.lifecycle.viewModelScope
 import com.cf.vidya.shared.core.MviViewModel
 import com.cf.vidya.shared.core.onFailure
 import com.cf.vidya.shared.core.onSuccess
+import com.cf.vidya.shared.domain.model.Episode
 import com.cf.vidya.shared.domain.usecase.GetPlaybackUseCase
+import com.cf.vidya.shared.domain.usecase.GetSeriesEpisodesUseCase
 import com.cf.vidya.shared.domain.usecase.OpenVideoUseCase
 import com.cf.vidya.shared.domain.usecase.SaveWatchProgressUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 /**
+ * @param seriesId set when the video was opened from a series: when it ends, the next episode
+ *   plays after a short countdown. Null (e.g. opened from Continue Watching) means no autoplay,
+ *   because a video doesn't say which series it belongs to.
  * @param backgroundScope outlives this screen, so the last progress save still finishes
  *   after the user presses Back (viewModelScope is cancelled at that moment).
  */
 class PlayerViewModel(
     private val videoId: String,
+    private val seriesId: String?,
+    private val getEpisodes: GetSeriesEpisodesUseCase,
     private val openVideo: OpenVideoUseCase,
     private val getPlayback: GetPlaybackUseCase,
     private val saveProgress: SaveWatchProgressUseCase,
@@ -29,9 +38,14 @@ class PlayerViewModel(
     private var lastSavedSeconds = -1
     /** Fresh links fetched since playback last moved; stops endless retrying of a broken stream. */
     private var linkRefreshes = 0
+    /** The episode after this one; null for the last episode, outside a series, or if the list didn't load. */
+    private var nextEpisode: Episode? = null
+    private var countdown: Job? = null
+    private var nextRequested = false
 
     init {
         load()
+        loadNextEpisode()
     }
 
     override fun onEvent(event: PlayerEvent) {
@@ -40,6 +54,7 @@ class PlayerViewModel(
             PlayerEvent.BackClicked -> sendEffect(PlayerEffect.GoBack)
             PlayerEvent.GetPremiumClicked -> sendEffect(PlayerEffect.OpenPremium)
             is PlayerEvent.PositionChanged -> {
+                if (currentState.upNext != null) cancelUpNext() // playing again: the user chose to rewatch
                 lastPositionMs = event.positionMs
                 linkRefreshes = 0 // it's playing, so the current link works
                 val seconds = (event.positionMs / 1000).toInt()
@@ -53,6 +68,14 @@ class PlayerViewModel(
             is PlayerEvent.Ended -> {
                 val duration = durationSeconds(event.durationMs)
                 if (duration != null) save(duration, event.durationMs)
+                nextEpisode?.let(::startCountdown)
+            }
+            PlayerEvent.UpNextPlayClicked -> currentState.upNext?.let { playNext(it.episode) }
+            PlayerEvent.UpNextCancelled -> cancelUpNext()
+            PlayerEvent.ScreenStopped -> {
+                // Don't open the next episode while the app is in the background; wait for a tap.
+                countdown?.cancel()
+                setState { copy(upNext = upNext?.copy(secondsLeft = null)) }
             }
             is PlayerEvent.StreamError -> {
                 lastPositionMs = event.positionMs
@@ -86,6 +109,40 @@ class PlayerViewModel(
         }
     }
 
+    private fun loadNextEpisode() {
+        val seriesId = seriesId ?: return
+        viewModelScope.launch {
+            getEpisodes(seriesId).onSuccess { episodes ->
+                val index = episodes.indexOfFirst { it.video.id == videoId }
+                nextEpisode = if (index >= 0) episodes.getOrNull(index + 1) else null
+            }
+            // A failure only means no autoplay; the video itself still plays.
+        }
+    }
+
+    private fun startCountdown(episode: Episode) {
+        countdown?.cancel()
+        countdown = viewModelScope.launch {
+            for (seconds in UP_NEXT_SECONDS downTo 1) {
+                setState { copy(upNext = UpNext(episode, seconds)) }
+                delay(1_000)
+            }
+            playNext(episode)
+        }
+    }
+
+    private fun playNext(episode: Episode) {
+        if (nextRequested) return // e.g. Play tapped just as the countdown ran out: open it once
+        nextRequested = true
+        countdown?.cancel()
+        sendEffect(PlayerEffect.PlayEpisode(episode.video.id))
+    }
+
+    private fun cancelUpNext() {
+        countdown?.cancel()
+        setState { copy(upNext = null) }
+    }
+
     private fun refreshLink(positionMs: Long) {
         linkRefreshes++
         viewModelScope.launch {
@@ -117,5 +174,6 @@ class PlayerViewModel(
     private companion object {
         const val SAVE_EVERY_SECONDS = 15
         const val MAX_LINK_REFRESHES = 1
+        const val UP_NEXT_SECONDS = 5
     }
 }
