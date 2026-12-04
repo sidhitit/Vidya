@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -53,8 +54,12 @@ import com.cf.vidya.feature.common.userMessage
 import com.cf.vidya.feature.player.CircleIconButton
 import com.cf.vidya.shared.core.AppError
 import com.cf.vidya.shared.domain.model.Episode
+import com.cf.vidya.shared.domain.model.PlayAction
+import com.cf.vidya.shared.domain.model.PlayTarget
 import com.cf.vidya.shared.domain.model.SeriesDetail
 import com.cf.vidya.shared.domain.model.Video
+import com.cf.vidya.shared.domain.model.WatchProgress
+import com.cf.vidya.shared.domain.model.playTarget
 import com.cf.vidya.shared.presentation.series.SeriesEvent
 import com.cf.vidya.shared.presentation.series.SeriesState
 
@@ -67,7 +72,7 @@ fun SeriesScreen(state: SeriesState, onEvent: (SeriesEvent) -> Unit, modifier: M
         when {
             state.isLoading -> CircularProgressIndicator(color = VidyaColors.Gold, modifier = Modifier.align(Alignment.Center))
             error != null -> ErrorState(message = error.userMessage(), onRetry = { onEvent(SeriesEvent.RetryClicked) })
-            series != null -> SeriesContent(series, onEvent)
+            series != null -> SeriesContent(series, state.playTarget, onEvent)
         }
         BackButton(
             onClick = { onEvent(SeriesEvent.BackClicked) },
@@ -77,18 +82,18 @@ fun SeriesScreen(state: SeriesState, onEvent: (SeriesEvent) -> Unit, modifier: M
 }
 
 @Composable
-private fun SeriesContent(series: SeriesDetail, onEvent: (SeriesEvent) -> Unit) {
+private fun SeriesContent(series: SeriesDetail, playTarget: PlayTarget?, onEvent: (SeriesEvent) -> Unit) {
     val total = series.episodes.size
     LazyColumn(
         contentPadding = PaddingValues(bottom = VidyaSpacing.xl),
         modifier = Modifier.fillMaxSize().navigationBarsPadding(),
     ) {
         item(key = "cover") { Cover(series) }
-        if (total > 0) {
+        if (playTarget != null) {
             item(key = "play") {
                 PlayButton(
-                    text = stringResource(R.string.play_episode, series.episodes.first().number),
-                    onClick = { onEvent(SeriesEvent.PlayFirstClicked) },
+                    text = playTarget.label(),
+                    onClick = { onEvent(SeriesEvent.PlayClicked) },
                     modifier = Modifier.padding(horizontal = VidyaSpacing.l, vertical = VidyaSpacing.m),
                 )
             }
@@ -167,6 +172,13 @@ private fun Cover(series: SeriesDetail) {
 /** Taller than wide, like the XD's poster (348 × 380). */
 private const val CoverAspectRatio = 0.92f
 
+@Composable
+private fun PlayTarget.label(): String = when (action) {
+    PlayAction.Play -> stringResource(R.string.play_episode, episode.number)
+    PlayAction.Resume -> stringResource(R.string.resume_episode, episode.number)
+    PlayAction.WatchAgain -> stringResource(R.string.watch_again)
+}
+
 /** The XD's small gold "▶ Play Ep 1" button (GoldButton is full width). */
 @Composable
 private fun PlayButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -214,12 +226,17 @@ private fun EpisodeRow(episode: Episode, total: Int, onClick: () -> Unit) {
     }
 }
 
-/** Episode thumbnail with its number in a gold tag at the bottom right. */
+/**
+ * Episode thumbnail with its number in a gold tag at the bottom right and, once the user has
+ * started it, a progress bar along the bottom (full when finished).
+ * Larger than the XD's 52 × 62 so the bar is readable.
+ */
 @Composable
 private fun Thumbnail(episode: Episode) {
+    val progress = episode.watchedFraction()
     Box(
         modifier = Modifier
-            .size(width = 52.dp, height = 62.dp)
+            .size(width = 72.dp, height = 96.dp)
             .clip(RoundedCornerShape(4.dp))
             .border(1.dp, VidyaColors.CardOutline, RoundedCornerShape(4.dp))
             .background(VidyaColors.Surface),
@@ -233,14 +250,36 @@ private fun Thumbnail(episode: Episode) {
         Text(
             text = episode.number.toString(),
             color = VidyaColors.OnGold,
-            fontSize = 9.sp,
+            fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
+                .padding(bottom = if (progress != null) ProgressBarHeight else 0.dp)
                 .background(VidyaColors.Gold, RoundedCornerShape(topStart = 4.dp))
-                .padding(horizontal = 5.dp),
+                .padding(horizontal = 6.dp, vertical = 1.dp),
         )
+        if (progress != null) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth()
+                    .height(ProgressBarHeight)
+                    .background(Color.White.copy(alpha = 0.3f)),
+            ) {
+                Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(VidyaColors.Gold))
+            }
+        }
     }
+}
+
+private val ProgressBarHeight = 3.dp
+
+/** How much of the episode was watched, 0..1; null when it hasn't been started. */
+private fun Episode.watchedFraction(): Float? {
+    val progress = progress ?: return null
+    if (progress.completed) return 1f
+    val duration = video.durationSeconds?.takeIf { it > 0 } ?: return null
+    return (progress.positionSeconds.toFloat() / duration).coerceIn(0f, 1f).takeIf { it > 0f }
 }
 
 @Composable
@@ -267,14 +306,28 @@ private val previewSeries = SeriesDetail(
     coverUrl = "",
     creatorName = "Seekho Academy",
     episodes = (1..3).map {
-        Episode(it, Video("$it", "Multiple Loans kaise Manage karein?", "", 1110, isFree = false, creatorName = null))
+        Episode(
+            number = it,
+            video = Video("$it", "Multiple Loans kaise Manage karein?", "", 1110, isFree = false, creatorName = null),
+            // Ep 1 finished, Ep 2 half watched (most recently), Ep 3 not started.
+            progress = when (it) {
+                1 -> WatchProgress(1110, completed = true, lastWatchedAt = null)
+                2 -> WatchProgress(555, completed = false, lastWatchedAt = kotlin.time.Instant.parse("2026-12-02T13:00:00Z"))
+                else -> null
+            },
+        )
     },
 )
 
 @Preview(widthDp = 360, heightDp = 780)
 @Composable
 private fun SeriesPreview() {
-    VidyaTheme { SeriesScreen(SeriesState(isLoading = false, series = previewSeries), onEvent = {}) }
+    VidyaTheme {
+        SeriesScreen(
+            SeriesState(isLoading = false, series = previewSeries, playTarget = previewSeries.episodes.playTarget()),
+            onEvent = {},
+        )
+    }
 }
 
 @Preview(widthDp = 360, heightDp = 780)

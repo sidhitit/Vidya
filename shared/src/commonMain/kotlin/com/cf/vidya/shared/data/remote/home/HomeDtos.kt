@@ -27,6 +27,8 @@ data class VideoDto(
 data class ProgressDto(
     @SerialName("position_seconds") val positionSeconds: Int,
     val completed: Boolean = false,
+    /** ISO-8601 time, e.g. "2026-12-02T13:00:10.551Z". */
+    @SerialName("last_watched_at") val lastWatchedAt: String? = null,
 )
 
 /** A series as Home lists it: enough for a poster that opens the Series page. */

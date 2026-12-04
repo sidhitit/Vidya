@@ -7,7 +7,9 @@ import com.cf.vidya.shared.data.remote.home.toDomain
 import com.cf.vidya.shared.data.remote.series.SeriesApi
 import com.cf.vidya.shared.domain.model.Episode
 import com.cf.vidya.shared.domain.model.SeriesDetail
+import com.cf.vidya.shared.domain.model.WatchProgress
 import com.cf.vidya.shared.domain.repository.SeriesDetailRepository
+import kotlin.time.Instant
 
 class RemoteSeriesDetailRepository(private val api: SeriesApi) : SeriesDetailRepository {
 
@@ -28,7 +30,17 @@ class RemoteSeriesDetailRepository(private val api: SeriesApi) : SeriesDetailRep
             items.mapIndexedNotNull { index, item ->
                 val video = item.videoDto() ?: return@mapIndexedNotNull null
                 // The list is already in order, so the position stands in if the number is missing.
-                Episode(number = item.episodeNumber ?: (index + 1), video = video.toDomain())
+                Episode(
+                    number = item.episodeNumber ?: (index + 1),
+                    video = video.toDomain(),
+                    progress = video.progress?.let {
+                        WatchProgress(
+                            positionSeconds = it.positionSeconds,
+                            completed = it.completed,
+                            lastWatchedAt = it.lastWatchedAt?.let { time -> runCatching { Instant.parse(time) }.getOrNull() },
+                        )
+                    },
+                )
             }
         }
 }

@@ -133,7 +133,9 @@ val presentationModule = module {
     // The mobile number comes from the screen: koinViewModel { parametersOf(mobile) }
     viewModel { params -> OtpViewModel(mobile = params.get(), sendOtp = get(), verifyOtp = get()) }
     // The series id comes from the screen: koinViewModel { parametersOf(seriesId) }
-    viewModel { params -> SeriesViewModel(seriesId = params.get(), getSeries = get()) }
+    viewModel { params ->
+        SeriesViewModel(seriesId = params.get(), getSeries = get(), getEpisodes = get(), pendingSaves = get())
+    }
     // From the screen: koinViewModel { parametersOf(videoId, seriesId) }; seriesId may be null.
     viewModel { params ->
         PlayerViewModel(

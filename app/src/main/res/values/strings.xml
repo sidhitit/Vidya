@@ -77,6 +77,8 @@
 
     <!-- Series -->
     <string name="play_episode">Play Ep %1$d</string>
+    <string name="resume_episode">Resume Ep %1$d</string>
+    <string name="watch_again">Watch again</string>
     <string name="episodes">Episodes</string>
     <string name="episode_label">Ep-%1$d/%2$d</string>
     <string name="episode_length">%1$s Min</string>
