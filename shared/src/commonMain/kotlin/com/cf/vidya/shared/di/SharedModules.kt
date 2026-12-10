@@ -3,22 +3,25 @@ package com.cf.vidya.shared.di
 import com.cf.vidya.shared.core.network.createHttpClient
 import com.cf.vidya.shared.core.session.PendingProgressSaves
 import com.cf.vidya.shared.core.session.SessionEvents
-import com.cf.vidya.shared.data.fake.FakeExploreRepository
 import com.cf.vidya.shared.data.fake.FakeLibraryRepository
 import com.cf.vidya.shared.data.fake.FakeSubscriptionRepository
 import com.cf.vidya.shared.data.local.TokenStore
 import com.cf.vidya.shared.data.remote.auth.AuthApi
 import com.cf.vidya.shared.data.remote.auth.installBearerAuth
+import com.cf.vidya.shared.data.remote.explore.ExploreApi
 import com.cf.vidya.shared.data.remote.home.HomeApi
 import com.cf.vidya.shared.data.remote.me.MeApi
 import com.cf.vidya.shared.data.remote.series.SeriesApi
 import com.cf.vidya.shared.data.remote.video.VideoApi
 import com.cf.vidya.shared.data.repository.RemoteAuthRepository
+import com.cf.vidya.shared.data.repository.RemoteBookmarkRepository
+import com.cf.vidya.shared.data.repository.RemoteExploreRepository
 import com.cf.vidya.shared.data.repository.RemoteProfileRepository
 import com.cf.vidya.shared.data.repository.RemoteSeriesDetailRepository
 import com.cf.vidya.shared.data.repository.RemoteSeriesRepository
 import com.cf.vidya.shared.data.repository.RemoteVideoRepository
 import com.cf.vidya.shared.domain.repository.AuthRepository
+import com.cf.vidya.shared.domain.repository.BookmarkRepository
 import com.cf.vidya.shared.domain.repository.ExploreRepository
 import com.cf.vidya.shared.domain.repository.LibraryRepository
 import com.cf.vidya.shared.domain.repository.ProfileRepository
@@ -26,7 +29,7 @@ import com.cf.vidya.shared.domain.repository.SeriesDetailRepository
 import com.cf.vidya.shared.domain.repository.SeriesRepository
 import com.cf.vidya.shared.domain.repository.SubscriptionRepository
 import com.cf.vidya.shared.domain.repository.VideoRepository
-import com.cf.vidya.shared.domain.usecase.GetExploreFeedUseCase
+import com.cf.vidya.shared.domain.usecase.GetExploreClipsUseCase
 import com.cf.vidya.shared.domain.usecase.GetHomeFeedUseCase
 import com.cf.vidya.shared.domain.usecase.GetPlaybackUseCase
 import com.cf.vidya.shared.domain.usecase.GetProfileOverviewUseCase
@@ -39,8 +42,8 @@ import com.cf.vidya.shared.domain.usecase.LogoutUseCase
 import com.cf.vidya.shared.domain.usecase.OpenVideoUseCase
 import com.cf.vidya.shared.domain.usecase.SaveWatchProgressUseCase
 import com.cf.vidya.shared.domain.usecase.SendOtpUseCase
-import com.cf.vidya.shared.domain.usecase.SetSeriesSavedUseCase
-import com.cf.vidya.shared.domain.usecase.SetVideoLikedUseCase
+import com.cf.vidya.shared.domain.usecase.RefreshClipUrlUseCase
+import com.cf.vidya.shared.domain.usecase.SetVideoSavedUseCase
 import com.cf.vidya.shared.domain.usecase.StartTrialUseCase
 import com.cf.vidya.shared.domain.usecase.VerifyOtpUseCase
 import com.cf.vidya.shared.presentation.explore.ExploreViewModel
@@ -88,6 +91,7 @@ val networkModule = module {
     single { MeApi(get()) }
     single { VideoApi(get()) }
     single { SeriesApi(get()) }
+    single { ExploreApi(get()) }
 }
 
 // Fake repositories are swapped for real ones as each API is integrated — nothing else changes.
@@ -96,7 +100,8 @@ val dataModule = module {
     single<AuthRepository> { RemoteAuthRepository(get(), get(), get()) }
     single<LibraryRepository> { FakeLibraryRepository() }
     single<ProfileRepository> { RemoteProfileRepository(get()) }
-    single<ExploreRepository> { FakeExploreRepository() }
+    single<ExploreRepository> { RemoteExploreRepository(get()) }
+    single<BookmarkRepository> { RemoteBookmarkRepository(get()) }
     single<SubscriptionRepository> { FakeSubscriptionRepository() }
     single<VideoRepository> { RemoteVideoRepository(get()) }
     single<SeriesDetailRepository> { RemoteSeriesDetailRepository(get()) }
@@ -109,9 +114,9 @@ val domainModule = module {
     factoryOf(::VerifyOtpUseCase)
     factoryOf(::GetSavedSeriesUseCase)
     factoryOf(::GetProfileOverviewUseCase)
-    factoryOf(::GetExploreFeedUseCase)
-    factoryOf(::SetVideoLikedUseCase)
-    factoryOf(::SetSeriesSavedUseCase)
+    factoryOf(::GetExploreClipsUseCase)
+    factoryOf(::RefreshClipUrlUseCase)
+    factoryOf(::SetVideoSavedUseCase)
     factoryOf(::GetTrialOfferUseCase)
     factoryOf(::StartTrialUseCase)
     factoryOf(::LogoutUseCase)

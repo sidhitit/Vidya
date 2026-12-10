@@ -1,35 +1,36 @@
 package com.cf.vidya.shared.data.fake
 
 import com.cf.vidya.shared.core.AppResult
-import com.cf.vidya.shared.domain.model.ExploreVideo
+import com.cf.vidya.shared.core.Page
+import com.cf.vidya.shared.domain.model.ExploreClip
+import com.cf.vidya.shared.domain.model.SeriesPoster
 import com.cf.vidya.shared.domain.repository.ExploreRepository
 import kotlinx.coroutines.delay
 
 /**
  * Six vertical sample clips from the Media3 (ExoPlayer) team's public test bucket,
- * each paired with a sample series. Likes are kept in memory.
+ * each paired with a sample series, served [pageSize] at a time.
  */
-class FakeExploreRepository : ExploreRepository {
+class FakeExploreRepository(private val pageSize: Int = 4) : ExploreRepository {
 
-    private val likedIds = mutableSetOf<String>()
+    val clips = SampleData.series.drop(1).take(6).mapIndexed { index, series ->
+        ExploreClip(
+            id = "c${index + 1}",
+            videoId = "v${index + 1}",
+            episodeNumber = 1,
+            series = SeriesPoster(series.id, series.title, series.posterUrl),
+            clipUrl = "https://storage.googleapis.com/exoplayer-test-media-0/shortform_${index + 1}.mp4",
+            thumbnailUrl = series.posterUrl,
+        )
+    }
 
-    override suspend fun getFeed(): AppResult<List<ExploreVideo>> {
+    override suspend fun getClips(cursor: String?): AppResult<Page<ExploreClip>> {
         delay(800)
-        val videos = SampleData.series.drop(1).take(6).mapIndexed { index, series ->
-            val id = "v${index + 1}"
-            ExploreVideo(
-                id = id,
-                series = series,
-                videoUrl = "https://storage.googleapis.com/exoplayer-test-media-0/shortform_${index + 1}.mp4",
-                isLiked = id in likedIds,
-            )
-        }
-        return AppResult.Success(videos)
+        val start = cursor?.toInt() ?: 0
+        val end = (start + pageSize).coerceAtMost(clips.size)
+        return AppResult.Success(Page(clips.subList(start, end), nextCursor = end.takeIf { it < clips.size }?.toString()))
     }
 
-    override suspend fun setLiked(videoId: String, liked: Boolean): AppResult<Unit> {
-        delay(300)
-        if (liked) likedIds += videoId else likedIds -= videoId
-        return AppResult.Success(Unit)
-    }
+    override suspend fun refreshClipUrl(clipId: String): AppResult<String> =
+        AppResult.Success(clips.first { it.id == clipId }.clipUrl)
 }

@@ -62,6 +62,9 @@
     <string name="share">Share</string>
     <string name="watch_now">Watch Now</string>
     <string name="play">Play</string>
+    <string name="explore_clip_episode">Episode %1$d</string>
+    <string name="explore_empty_title">No clips yet</string>
+    <string name="explore_empty_message">New clips are on their way. Check back soon.</string>
     <string name="share_series_text">Watch “%1$s” on Vidya</string>
     <plurals name="episode_count">
         <item quantity="one">%d Episode</item>
