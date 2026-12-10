@@ -38,6 +38,8 @@ class ExploreViewModelTest {
     private class FakeBookmarks(var result: AppResult<Unit> = AppResult.Success(Unit)) : BookmarkRepository {
         val calls = mutableListOf<Pair<String, Boolean>>()
 
+        override suspend fun getBookmarks() = error("Not used")
+
         override suspend fun setBookmarked(videoId: String, bookmarked: Boolean): AppResult<Unit> {
             calls += videoId to bookmarked
             return result

@@ -269,7 +269,7 @@ private fun SeriesInfo(series: SeriesPoster, episodeNumber: Int?, modifier: Modi
             )
             if (episodeNumber != null) {
                 Text(
-                    text = stringResource(R.string.explore_clip_episode, episodeNumber),
+                    text = stringResource(R.string.episode_number, episodeNumber),
                     style = MaterialTheme.typography.bodySmall,
                     color = VidyaColors.TextSecondary,
                 )

@@ -3,7 +3,6 @@ package com.cf.vidya.shared.di
 import com.cf.vidya.shared.core.network.createHttpClient
 import com.cf.vidya.shared.core.session.PendingProgressSaves
 import com.cf.vidya.shared.core.session.SessionEvents
-import com.cf.vidya.shared.data.fake.FakeLibraryRepository
 import com.cf.vidya.shared.data.fake.FakeSubscriptionRepository
 import com.cf.vidya.shared.data.local.TokenStore
 import com.cf.vidya.shared.data.remote.auth.AuthApi
@@ -23,7 +22,6 @@ import com.cf.vidya.shared.data.repository.RemoteVideoRepository
 import com.cf.vidya.shared.domain.repository.AuthRepository
 import com.cf.vidya.shared.domain.repository.BookmarkRepository
 import com.cf.vidya.shared.domain.repository.ExploreRepository
-import com.cf.vidya.shared.domain.repository.LibraryRepository
 import com.cf.vidya.shared.domain.repository.ProfileRepository
 import com.cf.vidya.shared.domain.repository.SeriesDetailRepository
 import com.cf.vidya.shared.domain.repository.SeriesRepository
@@ -33,7 +31,7 @@ import com.cf.vidya.shared.domain.usecase.GetExploreClipsUseCase
 import com.cf.vidya.shared.domain.usecase.GetHomeFeedUseCase
 import com.cf.vidya.shared.domain.usecase.GetPlaybackUseCase
 import com.cf.vidya.shared.domain.usecase.GetProfileOverviewUseCase
-import com.cf.vidya.shared.domain.usecase.GetSavedSeriesUseCase
+import com.cf.vidya.shared.domain.usecase.GetSavedVideosUseCase
 import com.cf.vidya.shared.domain.usecase.GetSeriesEpisodesUseCase
 import com.cf.vidya.shared.domain.usecase.GetSeriesUseCase
 import com.cf.vidya.shared.domain.usecase.GetTrialOfferUseCase
@@ -98,10 +96,9 @@ val networkModule = module {
 val dataModule = module {
     single<SeriesRepository> { RemoteSeriesRepository(get(), get()) }
     single<AuthRepository> { RemoteAuthRepository(get(), get(), get()) }
-    single<LibraryRepository> { FakeLibraryRepository() }
     single<ProfileRepository> { RemoteProfileRepository(get()) }
     single<ExploreRepository> { RemoteExploreRepository(get()) }
-    single<BookmarkRepository> { RemoteBookmarkRepository(get()) }
+    single<BookmarkRepository> { RemoteBookmarkRepository(get(), get()) }
     single<SubscriptionRepository> { FakeSubscriptionRepository() }
     single<VideoRepository> { RemoteVideoRepository(get()) }
     single<SeriesDetailRepository> { RemoteSeriesDetailRepository(get()) }
@@ -112,7 +109,7 @@ val domainModule = module {
     factoryOf(::IsLoggedInUseCase)
     factoryOf(::SendOtpUseCase)
     factoryOf(::VerifyOtpUseCase)
-    factoryOf(::GetSavedSeriesUseCase)
+    factoryOf(::GetSavedVideosUseCase)
     factoryOf(::GetProfileOverviewUseCase)
     factoryOf(::GetExploreClipsUseCase)
     factoryOf(::RefreshClipUrlUseCase)

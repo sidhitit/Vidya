@@ -39,7 +39,7 @@
     <!-- My Library -->
     <string name="my_library">My Library</string>
     <string name="library_empty_title">Your library is empty</string>
-    <string name="library_empty_message">Save a series and it will show up here, so you can watch it any time.</string>
+    <string name="library_empty_message">Save a clip in Explore and it will show up here, so you can watch its series any time.</string>
     <string name="library_empty_action">Explore series</string>
 
     <!-- Profile -->
@@ -62,7 +62,7 @@
     <string name="share">Share</string>
     <string name="watch_now">Watch Now</string>
     <string name="play">Play</string>
-    <string name="explore_clip_episode">Episode %1$d</string>
+    <string name="episode_number">Episode %1$d</string>
     <string name="explore_empty_title">No clips yet</string>
     <string name="explore_empty_message">New clips are on their way. Check back soon.</string>
     <string name="share_series_text">Watch “%1$s” on Vidya</string>

@@ -13,20 +13,23 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun LibraryRoute(
     onOpenSeries: (String) -> Unit,
+    onOpenVideo: (String) -> Unit,
     onOpenExplore: () -> Unit,
     viewModel: LibraryViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val openSeries by rememberUpdatedState(onOpenSeries)
+    val openVideo by rememberUpdatedState(onOpenVideo)
     val openExplore by rememberUpdatedState(onOpenExplore)
 
-    // Runs every time the tab is opened, so series saved from Explore show up.
+    // Runs every time the tab is opened, so episodes saved from Explore show up.
     LaunchedEffect(Unit) { viewModel.onEvent(LibraryEvent.ScreenShown) }
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
                 is LibraryEffect.OpenSeries -> openSeries(effect.seriesId)
+                is LibraryEffect.OpenVideo -> openVideo(effect.videoId)
                 LibraryEffect.OpenExplore -> openExplore()
             }
         }

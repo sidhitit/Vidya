@@ -13,4 +13,7 @@ class MeApi(private val client: HttpClient) {
 
     /** Videos the user has watched, most recent first, each with its progress. */
     suspend fun getHistory(): AppResult<List<VideoDto>> = client.apiCall { get("me/history") }
+
+    /** Saved videos (My Library), most recently saved first. */
+    suspend fun getBookmarks(): AppResult<List<SavedVideoDto>> = client.apiCall { get("me/bookmarks") }
 }

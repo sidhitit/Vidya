@@ -4,11 +4,11 @@ import androidx.lifecycle.viewModelScope
 import com.cf.vidya.shared.core.MviViewModel
 import com.cf.vidya.shared.core.onFailure
 import com.cf.vidya.shared.core.onSuccess
-import com.cf.vidya.shared.domain.usecase.GetSavedSeriesUseCase
+import com.cf.vidya.shared.domain.usecase.GetSavedVideosUseCase
 import kotlinx.coroutines.launch
 
 class LibraryViewModel(
-    private val getSavedSeries: GetSavedSeriesUseCase,
+    private val getSavedVideos: GetSavedVideosUseCase,
 ) : MviViewModel<LibraryState, LibraryEvent, LibraryEffect>(LibraryState()) {
 
     init {
@@ -20,7 +20,11 @@ class LibraryViewModel(
             LibraryEvent.ScreenShown -> refresh()
             LibraryEvent.RetryClicked -> load()
             LibraryEvent.ExploreClicked -> sendEffect(LibraryEffect.OpenExplore)
-            is LibraryEvent.SeriesClicked -> sendEffect(LibraryEffect.OpenSeries(event.seriesId))
+            is LibraryEvent.VideoClicked -> currentState.videos.firstOrNull { it.videoId == event.videoId }?.let { saved ->
+                // A saved episode opens its series; a video outside any series just plays.
+                val series = saved.series
+                sendEffect(if (series != null) LibraryEffect.OpenSeries(series.id) else LibraryEffect.OpenVideo(saved.videoId))
+            }
         }
     }
 
@@ -28,15 +32,15 @@ class LibraryViewModel(
     private fun refresh() {
         if (currentState.isLoading) return
         viewModelScope.launch {
-            getSavedSeries().onSuccess { setState { copy(series = it, error = null) } }
+            getSavedVideos().onSuccess { setState { copy(videos = it, error = null) } }
         }
     }
 
     private fun load() {
         viewModelScope.launch {
             setState { copy(isLoading = true, error = null) }
-            getSavedSeries()
-                .onSuccess { setState { copy(isLoading = false, series = it) } }
+            getSavedVideos()
+                .onSuccess { setState { copy(isLoading = false, videos = it) } }
                 .onFailure { setState { copy(isLoading = false, error = it) } }
         }
     }

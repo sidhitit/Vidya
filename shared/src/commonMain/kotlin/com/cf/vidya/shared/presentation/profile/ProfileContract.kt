@@ -16,7 +16,8 @@ sealed interface ProfileEvent {
     data object CopyIdClicked : ProfileEvent
     data object ManageSubscriptionClicked : ProfileEvent
     data object GetPremiumClicked : ProfileEvent
-    data class SeriesClicked(val seriesId: String) : ProfileEvent
+    /** A My Library poster: a saved video. */
+    data class SavedVideoClicked(val videoId: String) : ProfileEvent
     data class VideoClicked(val videoId: String) : ProfileEvent
 }
 

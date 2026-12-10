@@ -104,6 +104,7 @@ fun VidyaApp(navController: NavHostController = rememberNavController()) {
             composable<LibraryDestination> {
                 LibraryRoute(
                     onOpenSeries = { navController.navigate(SeriesDestination(it)) },
+                    onOpenVideo = { navController.navigate(VideoDestination(it)) },
                     onOpenExplore = { navController.navigateToTab(TopLevelDestination.EXPLORE) },
                 )
             }

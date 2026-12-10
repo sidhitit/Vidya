@@ -25,7 +25,13 @@ class ProfileViewModel(
             }
             ProfileEvent.ManageSubscriptionClicked -> sendEffect(ProfileEffect.OpenManageSubscription)
             ProfileEvent.GetPremiumClicked -> sendEffect(ProfileEffect.OpenPremium)
-            is ProfileEvent.SeriesClicked -> sendEffect(ProfileEffect.OpenSeries(event.seriesId))
+            is ProfileEvent.SavedVideoClicked -> currentState.overview?.library
+                ?.firstOrNull { it.videoId == event.videoId }
+                ?.let { saved ->
+                    // Like My Library: open the series, or play a video that isn't part of one.
+                    val series = saved.series
+                    sendEffect(if (series != null) ProfileEffect.OpenSeries(series.id) else ProfileEffect.OpenVideo(saved.videoId))
+                }
             is ProfileEvent.VideoClicked -> sendEffect(ProfileEffect.OpenVideo(event.videoId))
         }
     }

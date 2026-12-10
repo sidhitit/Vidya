@@ -54,7 +54,9 @@ import com.cf.vidya.designsystem.theme.VidyaTheme
 import com.cf.vidya.feature.common.userMessage
 import com.cf.vidya.shared.core.AppError
 import com.cf.vidya.shared.domain.model.ContinueWatching
+import com.cf.vidya.shared.domain.model.SavedVideo
 import com.cf.vidya.shared.domain.model.Series
+import com.cf.vidya.shared.domain.model.SeriesPoster
 import com.cf.vidya.shared.domain.model.UserProfile
 import com.cf.vidya.shared.domain.model.Video
 import com.cf.vidya.shared.domain.usecase.ProfileOverview
@@ -114,7 +116,6 @@ fun ProfileScreen(
 
 @Composable
 private fun ProfileContent(overview: ProfileOverview, onEvent: (ProfileEvent) -> Unit) {
-    val onSeriesClick: (String) -> Unit = { onEvent(ProfileEvent.SeriesClicked(it)) }
     LazyColumn(
         contentPadding = PaddingValues(top = VidyaSpacing.s, bottom = VidyaSpacing.xl),
         verticalArrangement = Arrangement.spacedBy(VidyaSpacing.l),
@@ -135,9 +136,15 @@ private fun ProfileContent(overview: ProfileOverview, onEvent: (ProfileEvent) ->
                 PosterSection(
                     title = stringResource(R.string.my_library),
                     posters = overview.library.map {
-                        Poster(it.id, it.posterUrl, it.title, it.viewCount, progress = null)
+                        Poster(
+                            id = it.videoId,
+                            imageUrl = it.thumbnailUrl.ifEmpty { it.series?.posterUrl.orEmpty() },
+                            title = it.series?.title ?: it.title,
+                            viewCount = null,
+                            progress = null,
+                        )
                     },
-                    onPosterClick = onSeriesClick,
+                    onPosterClick = { onEvent(ProfileEvent.SavedVideoClicked(it)) },
                 )
             }
         }
@@ -275,7 +282,7 @@ private fun BenefitItem(benefit: Benefit, modifier: Modifier = Modifier) {
     }
 }
 
-/** One card in a [PosterSection]: a series (My Library) or a video (Continue Watching). */
+/** One card in a [PosterSection]: a saved video (My Library) or one in progress (Continue Watching). */
 private data class Poster(
     val id: String,
     val imageUrl: String,
@@ -395,7 +402,9 @@ private val previewSeries = List(4) { index ->
 
 private fun previewOverview(isPremium: Boolean) = ProfileOverview(
     profile = UserProfile(id = "241378600", isPremium = isPremium),
-    library = previewSeries,
+    library = previewSeries.map {
+        SavedVideo(it.id, it.title, "", series = SeriesPoster(it.id, it.title, ""), episodeNumber = 1)
+    },
     continueWatching = previewSeries.map {
         ContinueWatching(Video(it.id, it.title, "", durationSeconds = 420, isFree = false, creatorName = null), positionSeconds = 140)
     },

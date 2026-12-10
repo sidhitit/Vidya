@@ -4,8 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -17,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cf.vidya.R
@@ -29,7 +32,8 @@ import com.cf.vidya.designsystem.theme.VidyaSpacing
 import com.cf.vidya.designsystem.theme.VidyaTheme
 import com.cf.vidya.feature.common.userMessage
 import com.cf.vidya.shared.core.AppError
-import com.cf.vidya.shared.domain.model.Series
+import com.cf.vidya.shared.domain.model.SavedVideo
+import com.cf.vidya.shared.domain.model.SeriesPoster
 import com.cf.vidya.shared.presentation.library.LibraryEvent
 import com.cf.vidya.shared.presentation.library.LibraryState
 
@@ -75,21 +79,21 @@ fun LibraryScreen(
                 // Keeps the button above the floating bottom bar.
                 modifier = Modifier.padding(bottom = VidyaSpacing.bottomBarClearance),
             )
-            else -> SeriesGrid(
-                series = state.series,
-                onSeriesClick = { onEvent(LibraryEvent.SeriesClicked(it)) },
+            else -> SavedGrid(
+                videos = state.videos,
+                onVideoClick = { onEvent(LibraryEvent.VideoClicked(it)) },
             )
         }
     }
 }
 
 @Composable
-private fun SeriesGrid(series: List<Series>, onSeriesClick: (String) -> Unit) {
+private fun SavedGrid(videos: List<SavedVideo>, onVideoClick: (String) -> Unit) {
     // Like LazyColumn, but arranges items in columns and only builds the visible ones.
     LazyVerticalGrid(
         columns = GridColumns,
         horizontalArrangement = Arrangement.spacedBy(VidyaSpacing.m),
-        verticalArrangement = Arrangement.spacedBy(VidyaSpacing.m),
+        verticalArrangement = Arrangement.spacedBy(VidyaSpacing.l),
         contentPadding = PaddingValues(
             start = VidyaSpacing.l,
             end = VidyaSpacing.l,
@@ -98,13 +102,38 @@ private fun SeriesGrid(series: List<Series>, onSeriesClick: (String) -> Unit) {
         ),
         modifier = Modifier.fillMaxSize(),
     ) {
-        items(series, key = { it.id }) { item ->
-            PosterCard(
-                posterUrl = item.posterUrl,
-                contentDescription = item.title,
-                viewCount = item.viewCount,
-                onClick = { onSeriesClick(item.id) },
-                modifier = Modifier.aspectRatio(PosterAspectRatio),
+        items(videos, key = { it.videoId }) { video ->
+            SavedTile(video = video, onClick = { onVideoClick(video.videoId) })
+        }
+    }
+}
+
+/** The episode's thumbnail, with its series and episode number underneath. */
+@Composable
+private fun SavedTile(video: SavedVideo, onClick: () -> Unit) {
+    val name = video.series?.title ?: video.title
+    Column {
+        PosterCard(
+            posterUrl = video.thumbnailUrl.ifEmpty { video.series?.posterUrl.orEmpty() },
+            contentDescription = name,
+            viewCount = null,
+            onClick = onClick,
+            modifier = Modifier.aspectRatio(PosterAspectRatio),
+        )
+        Spacer(Modifier.height(VidyaSpacing.s))
+        Text(
+            text = name,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = VidyaColors.TextPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        video.episodeNumber?.let {
+            Text(
+                text = stringResource(R.string.episode_number, it),
+                style = MaterialTheme.typography.bodySmall,
+                color = VidyaColors.TextSecondary,
             )
         }
     }
@@ -126,21 +155,20 @@ private fun LibrarySkeleton() {
 
 // region Previews
 
-private val previewSeries = List(6) { index ->
-    Series(
-        id = "s$index",
-        title = "Redemption",
-        posterUrl = "",
-        viewCount = 750_000,
-        totalEpisodes = 10,
-        isPremium = false,
+private val previewVideos = List(6) { index ->
+    SavedVideo(
+        videoId = "v$index",
+        title = "Episode title",
+        thumbnailUrl = "",
+        series = SeriesPoster("s$index", "Redemption", ""),
+        episodeNumber = index + 1,
     )
 }
 
 @Preview(showBackground = true, heightDp = 800)
 @Composable
 private fun LibraryContentPreview() {
-    VidyaTheme { LibraryScreen(state = LibraryState(isLoading = false, series = previewSeries), onEvent = {}) }
+    VidyaTheme { LibraryScreen(state = LibraryState(isLoading = false, videos = previewVideos), onEvent = {}) }
 }
 
 @Preview(showBackground = true, heightDp = 800)

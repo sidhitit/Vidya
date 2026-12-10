@@ -4,6 +4,7 @@ import com.cf.vidya.shared.core.AppResult
 import com.cf.vidya.shared.core.Page
 import com.cf.vidya.shared.core.network.createHttpClient
 import com.cf.vidya.shared.data.remote.explore.ExploreApi
+import com.cf.vidya.shared.data.remote.me.MeApi
 import com.cf.vidya.shared.data.remote.video.VideoApi
 import com.cf.vidya.shared.domain.model.ExploreClip
 import com.cf.vidya.shared.domain.model.SeriesPoster
@@ -81,7 +82,8 @@ class RemoteExploreRepositoryTest {
 
     @Test
     fun bookmarkAndRemove() = runTest {
-        val bookmarks = RemoteBookmarkRepository(VideoApi(client("""{"success":true,"data":{"bookmarked":true}}""")))
+        val http = client("""{"success":true,"data":{"bookmarked":true}}""")
+        val bookmarks = RemoteBookmarkRepository(VideoApi(http), MeApi(http))
 
         assertEquals(AppResult.Success(Unit), bookmarks.setBookmarked("35", true))
         assertEquals(AppResult.Success(Unit), bookmarks.setBookmarked("35", false))
