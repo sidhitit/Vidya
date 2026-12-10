@@ -49,10 +49,8 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
@@ -220,9 +218,6 @@ private fun HeroCarousel(series: List<SeriesPoster>, onSeriesClick: (String) -> 
     }
 }
 
-/** How blurred a card is when it's a full card away from the centre. */
-private val MaxCardBlur = 14.dp
-
 // Tilt parallax: layers move by different amounts when the phone tilts, which reads as depth.
 /** How far the centred card turns towards the tilt. */
 private const val TiltCardDegrees = 5f
@@ -259,7 +254,7 @@ private fun HeroCard(
                 // -1 = one card to the left of centre, 0 = centred, 1 = one card to the right.
                 val offset = pagerState.signedOffsetFor(page).coerceIn(-1f, 1f)
                 val distance = offset.absoluteValue
-                // Side cards turn towards the centre, shrink and fade, so the centred one stands out.
+                // Side cards turn towards the centre and shrink, so the centred one stands out.
                 // The centred card also turns slightly with the phone's tilt; side cards stay still.
                 val focus = 1f - distance
                 rotationY = offset * 18f + tilt.x * TiltCardDegrees * focus
@@ -268,7 +263,6 @@ private fun HeroCard(
                 val scale = lerp(1f, 0.82f, distance) * pressScale
                 scaleX = scale
                 scaleY = scale
-                alpha = lerp(1f, 0.6f, distance)
             },
     ) {
         // Light behind the centred card: a warm spotlight that makes it look lit from behind.
@@ -292,15 +286,7 @@ private fun HeroCard(
                     )
                 },
         )
-        Box(
-            modifier = Modifier.graphicsLayer {
-                // Blur grows with the distance from the centre: the card you swipe away
-                // blurs out while the incoming one comes into focus. (Android 12+.)
-                val distance = pagerState.signedOffsetFor(page).absoluteValue.coerceIn(0f, 1f)
-                val radius = MaxCardBlur.toPx() * distance
-                renderEffect = if (radius > 0.5f) BlurEffect(radius, radius, TileMode.Decal) else null
-            },
-        ) {
+        Box {
             val distance = pagerState.signedOffsetFor(page).absoluteValue.coerceIn(0f, 1f)
             PosterCard(
                 posterUrl = series.posterUrl,

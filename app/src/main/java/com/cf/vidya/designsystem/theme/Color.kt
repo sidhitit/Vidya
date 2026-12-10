@@ -29,6 +29,8 @@ object VidyaColors {
     val OnDisabled = Color(0xFFA6A6A6)
 
     val Error = Color(0xFFFF6B6B)
+    /** How much of an episode was watched (Series page). */
+    val ProgressRed = Color(0xFFE50914)
     val Scrim = Color(0x99000000)
 
     val PremiumCardOutline = Color(0xFF6E3434)

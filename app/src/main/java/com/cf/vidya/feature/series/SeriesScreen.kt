@@ -214,6 +214,10 @@ private fun EpisodeRow(episode: Episode, total: Int, onClick: () -> Unit) {
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            episode.watchedFraction()?.let { progress ->
+                Spacer(Modifier.height(VidyaSpacing.xs))
+                WatchProgressBar(progress)
+            }
             Spacer(Modifier.height(VidyaSpacing.xxs))
             Row(horizontalArrangement = Arrangement.spacedBy(VidyaSpacing.m)) {
                 EpisodeMeta(stringResource(R.string.episode_label, episode.number, total))
@@ -226,14 +230,9 @@ private fun EpisodeRow(episode: Episode, total: Int, onClick: () -> Unit) {
     }
 }
 
-/**
- * Episode thumbnail with its number in a gold tag at the bottom right and, once the user has
- * started it, a progress bar along the bottom (full when finished).
- * Larger than the XD's 52 × 62 so the bar is readable.
- */
+/** Episode thumbnail with its number in a gold tag at the bottom right. */
 @Composable
 private fun Thumbnail(episode: Episode) {
-    val progress = episode.watchedFraction()
     Box(
         modifier = Modifier
             .size(width = 72.dp, height = 96.dp)
@@ -254,25 +253,33 @@ private fun Thumbnail(episode: Episode) {
             fontWeight = FontWeight.Bold,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(bottom = if (progress != null) ProgressBarHeight else 0.dp)
                 .background(VidyaColors.Gold, RoundedCornerShape(topStart = 4.dp))
                 .padding(horizontal = 6.dp, vertical = 1.dp),
         )
-        if (progress != null) {
-            Box(
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .fillMaxWidth()
-                    .height(ProgressBarHeight)
-                    .background(Color.White.copy(alpha = 0.3f)),
-            ) {
-                Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(VidyaColors.Gold))
-            }
-        }
     }
 }
 
-private val ProgressBarHeight = 3.dp
+/** How much of the episode was watched, in red over a faint track; full when finished. */
+@Composable
+private fun WatchProgressBar(progress: Float) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(ProgressBarHeight)
+            .clip(RoundedCornerShape(50))
+            .background(Color.White.copy(alpha = 0.2f)),
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth(progress)
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(50))
+                .background(VidyaColors.ProgressRed),
+        )
+    }
+}
+
+private val ProgressBarHeight = 4.dp
 
 /** How much of the episode was watched, 0..1; null when it hasn't been started. */
 private fun Episode.watchedFraction(): Float? {
