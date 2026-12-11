@@ -37,7 +37,7 @@ import com.cf.vidya.designsystem.theme.VidyaTheme
 
 /**
  * Rounded series poster with the "👁 750K" view-count badge, used across Home, Library, Profile.
- * Pass [progress] (0 to 1) to show how much has been watched as a gold bar along the bottom.
+ * Pass [progress] (0 to 1) to show how much has been watched as a red bar along the bottom.
  */
 @Composable
 fun PosterCard(
@@ -82,7 +82,7 @@ fun PosterCard(
     }
 }
 
-/** Thin bar: a dark track across the full width, filled in gold up to [progress]. */
+/** Thin bar: a dark track across the full width, filled in red up to [progress]. */
 @Composable
 private fun WatchProgressBar(progress: Float, modifier: Modifier = Modifier) {
     Box(
@@ -96,7 +96,7 @@ private fun WatchProgressBar(progress: Float, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxWidth(progress.coerceIn(0f, 1f))
                 .fillMaxHeight()
-                .background(VidyaColors.Gold),
+                .background(VidyaColors.ProgressRed),
         )
     }
 }
